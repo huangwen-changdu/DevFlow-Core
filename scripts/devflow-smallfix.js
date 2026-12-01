@@ -367,7 +367,7 @@ function selfTest() {
 
     const failed = make();
     writeRepoFile(failed, "src/app.js", "module.exports = 2;\n");
-    expect(runCheck(failed, { verify: "node -e \"process.exit(1)\"" }), "PROMOTE", "verification-failed");
+    expect(runCheck(failed, { verify: "node -e process.exit(1)" }), "PROMOTE", "verification-failed");
 
     const audit = make();
     writeRepoFile(audit, "src/app.js", "module.exports = 2;\n");

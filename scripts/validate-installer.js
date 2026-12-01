@@ -171,7 +171,7 @@ assert(
 
 const blockedTarget = makeTarget("migrate-blocked");
 runInstaller([blockedTarget, "--write"]);
-fs.writeFileSync(path.join(blockedTarget, "AGENTS.md"), "local merge", "utf8");
+fs.writeFileSync(path.join(blockedTarget, "AGENTS.md"), "# DevFlow Harness\n\n## Local Notes\nkeep\n", "utf8");
 fs.mkdirSync(path.join(blockedTarget, "skills/devflow-core"), { recursive: true });
 fs.copyFileSync(
   path.join(root, "skills/devflow-core/SKILL.md"),
@@ -188,7 +188,7 @@ assert(
 
 const noLegacyTarget = makeTarget("migrate-no-legacy");
 runInstaller([noLegacyTarget, "--write"]);
-fs.writeFileSync(path.join(noLegacyTarget, "AGENTS.md"), "local merge", "utf8");
+fs.writeFileSync(path.join(noLegacyTarget, "AGENTS.md"), "# DevFlow Harness\n\n## Local Notes\nkeep\n", "utf8");
 const noLegacyOutput = runInstaller([noLegacyTarget, "--write", "--migrate"]);
 assert(
   !noLegacyOutput.includes("Migration skipped"),
@@ -230,11 +230,65 @@ fs.writeFileSync(path.join(skipTarget, "AGENTS.md"), "KEEP_ME", "utf8");
 const skipOutput = runInstaller([skipTarget, "--write"]);
 assert(skipOutput.includes("skipped existing: AGENTS.md"), "Write mode must preserve existing AGENTS.md");
 
-const forceTarget = makeTarget("force");
-fs.writeFileSync(path.join(forceTarget, "AGENTS.md"), "REPLACE_ME", "utf8");
-const forceOutput = runInstaller([forceTarget, "--write", "--force"]);
-assert(forceOutput.includes("overwrote: AGENTS.md"), "Force mode must report AGENTS overwrite");
-assert(fs.readFileSync(path.join(forceTarget, "AGENTS.md"), "utf8") !== "REPLACE_ME", "Force mode must replace AGENTS.md");
+const conflictTarget = makeTarget("agents-conflict");
+fs.writeFileSync(path.join(conflictTarget, "AGENTS.md"), "REPLACE_ME", "utf8");
+const conflict = spawnSync(process.execPath, [installer, conflictTarget, "--write", "--force"], { cwd: root, encoding: "utf8" });
+const conflictOutput = `${conflict.stdout}${conflict.stderr}`;
+assert(conflict.status !== 0, "An unmappable AGENTS.md difference must fail even with --force");
+assert(conflictOutput.includes("conflict: manual merge required"), "Conflict must be named in the output");
+assert(fs.readFileSync(path.join(conflictTarget, "AGENTS.md"), "utf8") === "REPLACE_ME", "Conflict must leave AGENTS.md unchanged");
+
+const dryAgentsTarget = makeTarget("agents-dry");
+fs.writeFileSync(path.join(dryAgentsTarget, "AGENTS.md"), "REPLACE_ME", "utf8");
+assert(runInstaller([dryAgentsTarget, "--force"]).includes("would conflict: AGENTS.md"), "Dry-run must preview the AGENTS conflict");
+
+const mergeTarget = makeTarget("agents-merge");
+fs.writeFileSync(
+  path.join(mergeTarget, "AGENTS.md"),
+  "# DevFlow Harness\n\n## Process\nold contract\n\n<!-- local:begin -->\n\n## Local Project Rules\nkeep me\n\n<!-- local:end -->\n",
+  "utf8"
+);
+const mergeOutput = runInstaller([mergeTarget, "--write", "--force"]);
+assert(mergeOutput.includes("merged existing: AGENTS.md"), "Local AGENTS sections must be merged, not overwritten");
+const mergedAgents = fs.readFileSync(path.join(mergeTarget, "AGENTS.md"), "utf8");
+assert(mergedAgents.includes("## Local Project Rules") && mergedAgents.includes("keep me"), "Merge must keep local sections");
+assert(mergedAgents.includes("<!-- local:begin -->") && mergedAgents.includes("<!-- local:end -->"), "Merge must keep section marker lines");
+
+const secondMerge = runInstaller([mergeTarget, "--write", "--force"]);
+const twiceBody = fs.readFileSync(path.join(mergeTarget, "AGENTS.md"), "utf8");
+assert(
+  (twiceBody.match(/## Local Project Rules/g) || []).length === 1,
+  `Repeated sync must not duplicate local sections: ${secondMerge.includes("merged existing")}`
+);
+
+const nestedTarget = makeTarget("agents-nested");
+const nestedBody = "# DevFlow Harness\n\n## Skills and Fallback\nold\n\n### Local UI Skill\nuse it\n\n## Always-On Rules\nx\n";
+fs.writeFileSync(path.join(nestedTarget, "AGENTS.md"), nestedBody, "utf8");
+runInstaller([nestedTarget, "--write", "--force"]);
+let nested = fs.readFileSync(path.join(nestedTarget, "AGENTS.md"), "utf8");
+assert(nested.includes("### Local UI Skill") && nested.includes("use it"), "A local H3 section under a shared H2 must be preserved");
+runInstaller([nestedTarget, "--write", "--force"]);
+nested = fs.readFileSync(path.join(nestedTarget, "AGENTS.md"), "utf8");
+assert((nested.match(/### Local UI Skill/g) || []).length === 1, "Nested local section must not duplicate on re-sync");
+assert(mergedAgents.includes("## Skills and Fallback"), "Merge must install the new contract");
+
+const crlfTarget = makeTarget("agents-crlf");
+fs.writeFileSync(crlfTarget + "/AGENTS.md", fs.readFileSync(path.join(root, "AGENTS.md"), "utf8").replace(/\n/g, "\r\n"), "utf8");
+const crlfOutput = runInstaller([crlfTarget, "--write", "--force"]);
+assert(crlfOutput.includes("skipped existing: AGENTS.md"), "A CRLF-only AGENTS difference must not be a conflict");
+assert(fs.readFileSync(path.join(crlfTarget, "AGENTS.md"), "utf8").includes("\r\n"), "CRLF-only AGENTS must stay untouched");
+
+const settingsTarget = makeTarget("settings");
+fs.mkdirSync(path.join(settingsTarget, ".claude"), { recursive: true });
+fs.writeFileSync(
+  path.join(settingsTarget, ".claude/settings.json"),
+  `${JSON.stringify({ permissions: { allow: ["Bash(rtk git *)"] } })}\n`,
+  "utf8"
+);
+runInstaller([settingsTarget, "--write", "--force"]);
+const mergedSettings = JSON.parse(fs.readFileSync(path.join(settingsTarget, ".claude/settings.json"), "utf8"));
+assert(mergedSettings.permissions.allow.includes("Bash(rtk git *)"), "--force must not erase custom settings keys");
+assert(JSON.stringify(mergedSettings).includes("devflow-session-start.js"), "Settings merge must still add the DevFlow hook");
 
 console.log("Installer validation passed");
-console.log("Checked manifest coverage, owner-reference installation, dry-run, create, check, skip-existing, force-overwrite, legacy stale reporting, and byte-identical or manifest-verified migration");
+console.log("Checked manifest coverage, owner-reference installation, dry-run, create, check, skip-existing, AGENTS merge/conflict guard, settings merge under --force, legacy stale reporting, and byte-identical or manifest-verified migration");

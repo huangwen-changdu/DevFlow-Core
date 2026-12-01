@@ -152,11 +152,14 @@ const targetArg = args.find(
   (arg) => arg !== "--write" && arg !== "--dry-run" && arg !== "--force" && arg !== "--check" && arg !== "--migrate"
 );
 const claudeSettingsRel = ".claude/settings.json";
+const agentsRel = "AGENTS.md";
 
 function usage() {
   console.log("Usage: npm run install:target -- <target-project> [--write] [--force] [--check] [--migrate]");
   console.log("Default mode is dry-run. Add --write to copy files.");
   console.log("Existing files are skipped unless --force is passed.");
+  console.log("AGENTS.md is checked first: local H2 sections are kept in a merge; an unmappable difference is a conflict, never overwritten.");
+  console.log(".claude/settings.json is always merged, even with --force, so custom keys survive.");
   console.log("Skills install to .agents/skills/; --check also reports stale legacy skills/ files.");
   console.log("Add --migrate to install missing files and remove legacy skills/ copies that match this package byte-for-byte.");
   console.log("--migrate implies --write; it stops without deleting when an installed file is missing or differs (review, then use --force).");
@@ -190,7 +193,14 @@ function hasDevflowSessionStart(settings) {
 }
 
 function mergeClaudeSettings(target) {
-  const settings = fs.existsSync(target) ? readJsonFile(target) : {};
+  let settings = {};
+  if (fs.existsSync(target)) {
+    try {
+      settings = readJsonFile(target);
+    } catch {
+      throw new Error(`Malformed ${target}; fix it manually instead of overwriting it.`);
+    }
+  }
   const entries = devflowSessionStartEntries();
 
   settings.hooks = settings.hooks || {};
@@ -206,6 +216,49 @@ function mergeClaudeSettings(target) {
   return "merged existing";
 }
 
+/** Splits a Markdown body into H2-H6 blocks; each block ends at the next heading of the same or higher level. */
+function headingSections(body) {
+  const lines = body.split(/\r?\n/);
+  const heads = [];
+  lines.forEach((line, index) => {
+    const match = line.match(/^(#{2,6})\s+.*$/);
+    if (match) heads.push({ index, level: match[1].length, title: line.trim() });
+  });
+  return heads.map((head, position) => {
+    const next = heads[position + 1];
+    const end = next && next.level <= head.level ? next.index : lines.length;
+    const block = lines.slice(head.index, end);
+    // A marker line right before a local section belongs to that section.
+    for (let i = head.index - 1; i >= 0 && lines[i].trim() === ""; i -= 1) {
+      block.unshift("");
+    }
+    for (let i = head.index - 1; i >= 0; i -= 1) {
+      if (/^\s*<!--/.test(lines[i])) block.unshift(lines[i]);
+      else if (lines[i].trim() !== "") break;
+    }
+    return { title: head.title, start: head.index, end, lines: block };
+  });
+}
+
+/**
+ * Checks an existing AGENTS.md before any write: identical is a no-op, local H2 sections are
+ * preserved in a merge, and any other difference is a conflict that is never overwritten by --force.
+ */
+function planAgents(target, source) {
+  if (!fs.existsSync(target)) return { action: "create", body: fs.readFileSync(source, "utf8") };
+  const current = fs.readFileSync(target, "utf8");
+  const next = fs.readFileSync(source, "utf8");
+  const normalize = (text) => text.replace(/\r\n/g, "\n");
+  if (normalize(current) === normalize(next)) return { action: "ok existing", body: null };
+  const sourceTitles = new Set(headingSections(next).map((section) => section.title));
+  const candidates = headingSections(current).filter((section) => !sourceTitles.has(section.title));
+  const local = candidates
+    .filter((section) => !candidates.some((other) => other !== section && other.start < section.start && other.end >= section.end))
+    .map((section) => section.lines.join("\n").trimEnd());
+  if (local.length === 0) return { action: "conflict", body: null };
+  return { action: "merged existing", body: `${next.trimEnd()}\n\n${local.join("\n\n")}\n` };
+}
+
 function copyFile(rel, targetRoot) {
   const dest = destRel(rel);
   const source = path.join(root, rel);
@@ -216,10 +269,17 @@ function copyFile(rel, targetRoot) {
   }
 
   const exists = fs.existsSync(target);
+  const isSettings = rel === claudeSettingsRel;
+  const isAgents = rel === agentsRel;
+  const agentsPlan = isAgents && exists ? planAgents(target, source) : null;
 
   if (!write) {
-    if (rel === claudeSettingsRel && exists && !force) {
+    if (isSettings && exists) {
       return { rel: dest, action: "would merge" };
+    }
+    if (agentsPlan) {
+      const action = agentsPlan.action === "conflict" ? force ? "would conflict" : "would skip" : agentsPlan.action === "ok existing" ? "would skip" : "would merge";
+      return { rel: dest, action };
     }
     if (exists && force) {
       return { rel: dest, action: "would overwrite" };
@@ -227,8 +287,23 @@ function copyFile(rel, targetRoot) {
     return { rel: dest, action: exists ? "would skip" : "would create" };
   }
 
-  if (rel === claudeSettingsRel && exists && !force) {
+  if (isSettings && exists) {
     return { rel: dest, action: mergeClaudeSettings(target) };
+  }
+
+  if (agentsPlan) {
+    if (agentsPlan.action === "conflict" && !force) {
+      return { rel: dest, action: "skipped existing" };
+    }
+    if (agentsPlan.action === "conflict") {
+      return { rel: dest, action: "conflict: manual merge required" };
+    }
+    if (agentsPlan.action === "ok existing") {
+      return { rel: dest, action: "skipped existing" };
+    }
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, agentsPlan.body, "utf8");
+    return { rel: dest, action: agentsPlan.action };
   }
 
   if (exists && !force) {
@@ -262,9 +337,9 @@ function checkFile(rel, targetRoot) {
     }
   }
 
-  const sourceBody = fs.readFileSync(source);
-  const targetBody = fs.readFileSync(target);
-  return { rel: dest, action: Buffer.compare(sourceBody, targetBody) === 0 ? "ok" : "changed" };
+  const sourceBody = fs.readFileSync(source, "utf8").replace(/\r\n/g, "\n");
+  const targetBody = fs.readFileSync(target, "utf8").replace(/\r\n/g, "\n");
+  return { rel: dest, action: sourceBody === targetBody ? "ok" : "changed" };
 }
 
 if (!targetArg) {
@@ -360,6 +435,11 @@ for (const rel of stale) {
 }
 console.log(`Total files: ${results.length}`);
 
+const conflicts = results.filter((result) => result.action.startsWith("conflict"));
+if (conflicts.length > 0) {
+  console.log("AGENTS.md merge conflict: local content cannot be mapped to the new contract; the file was left unchanged for manual merge.");
+}
+
 if (staleBefore.length > 0 && migrationCheck.length > 0) {
   console.log(
     `Migration skipped: ${migrationCheck.length} installed file(s) are missing or differ. Review them, then re-run with --write --force --migrate.`
@@ -388,7 +468,9 @@ if (stale.length > 0) {
   }
 }
 
-if (staleBefore.length > 0 && migrationCheck.length > 0) {
+if (conflicts.length > 0) {
+  process.exitCode = 1;
+} else if (staleBefore.length > 0 && migrationCheck.length > 0) {
   process.exitCode = 1;
 } else if (!write) {
   console.log("No files were changed. Re-run with --write to install.");

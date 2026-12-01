@@ -17,11 +17,11 @@ Receives a `CUT_PASS` Cut Decision from `devflow-cut`, either through the direct
 When no plan file exists, the approved design and Cut Decision form the Build Contract basis; skip the plan checker.
 ## Direct Execution
 
-Load `skills/devflow-build/references/build-methods.md` after this section and before implementation slices. It owns the detailed minimal-change and slice discipline.
+Load `skills/devflow-build/references/build-methods.md` before implementation slices; it owns minimal-change, surface, baseline, and slice discipline.
 
-There is no broad pre-edit plan review. The executor reads the current task's `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing`, and may read the task's named anchors plus one directly changed neighbor to choose the smallest implementation. Build owns how inside the task boundary; it must not broadly rediscover the repository, redesign outside the task boundary, silently repair the plan, or expand scope. An anchor mismatch or verification failure must stop and return `BUILD_BLOCKED` with facts to `devflow-core`: observed mismatch, affected anchor, and smallest replan decision.
+There is no broad pre-edit plan review. The executor reads the current task's `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing`, and may read the task's named anchors plus one directly changed neighbor to choose the smallest implementation. Build owns how inside the task boundary; it must not broadly rediscover the repository, redesign outside the task boundary, silently repair the plan, or expand scope. An anchor mismatch or verification failure must stop and return `BUILD_BLOCKED` with facts to `devflow-core`: mismatch, affected anchor, smallest replan decision.
 
-Every skill declared in `External Skills` (Cut Decision or plan header) must actually be loaded through the platform's skill mechanism, or the reason it does not apply recorded; loading alone is not completion — Build requires the specialist's returned result, not-applicable, or failure facts. A specialist result implying structure outside the approved scope returns scope-drift facts to `devflow-core`, not silent adoption. Skill loading is not a pre-edit view and remains mandatory.
+Every skill declared in `External Skills` (Cut Decision or plan header) must be loaded through the platform's skill mechanism, or the reason it does not apply recorded; loading alone is not completion — Build needs the specialist's returned result, not-applicable, or failure facts. A result implying structure outside the approved scope returns scope-drift facts to `devflow-core`, not silent adoption. Loading stays mandatory.
 
 For Depth C (no Plan Pack), the approved design contract is the execution spec: edit directly from it without a separate reconciliation pass. Depth C keeps Build freedom inside the Cut Decision; it does not skip the Stop Protocol.
 
@@ -32,6 +32,8 @@ Before editing, state:
 ```text
 Goal: ...
 Will touch: <files/modules>
+Callers: <search command> → <consumers / none>
+Decisions: none | <choice the plan left open + why>
 Not doing: ...
 Skills loaded: <skill-name> / none
 Standards: 可选——引用 code-standards 条目编号
@@ -69,7 +71,7 @@ Rules:
 
 #### Slice 自检清单
 
-每个 slice 输出后逐项自检（八大原则）：
+每个 slice 输出后自检：
 
 1. 最小切片——一次只改一件事，本 slice 可独立理解。
 2. 参考项目规范——声明遵循的 code-standards 条目（如分层红线/缓存策略）。
@@ -128,7 +130,7 @@ Source Check: <version/source checked or unverified>; decision <why>
 
 ## Code Comment Discipline
 
-Comments are part of the implementation, not an afterthought. The spec's Code Documentation section and project convention define what needs documentation — this section enforces it during Build.
+Comments are part of the implementation. The spec's Code Documentation section and project convention define what needs documentation; this section enforces it during Build.
 
 ### What needs comments
 
@@ -145,9 +147,9 @@ Comments are part of the implementation, not an afterthought. The spec's Code Do
 
 - **Explain WHY, not WHAT.** `// increment counter` is noise. `// retry counter: stop after 3 to avoid locking the account` is useful.
 - **Match the project's existing comment style and language.** If the project uses JSDoc, use JSDoc. If comments are in Chinese, write in Chinese.
-- **Make required comments durable.** A developer or LLM reading the code later should understand the documented decision and boundary without reconstructing it from history.
-- **Do not comment obvious code.** `let x = 1` does not need a comment. But `let x = 1 // start from 1, not 0, because the API is 1-indexed` is useful if the 1-indexing is non-obvious.
-- **Update comments when you change the code they describe.** Remove or correct stale comments; do not preserve incorrect explanations merely because a comment once existed.
+- **Make required comments durable.** A later reader should understand the documented decision and boundary without reconstructing history.
+- **Do not comment obvious code.** `let x = 1` needs none; `let x = 1 // API is 1-indexed` does when the offset is non-obvious.
+- **Update comments when you change the code they describe.** Drop a stale explanation; do not preserve an incorrect one for continuity.
 
 ### Comment output check
 
@@ -218,6 +220,7 @@ Do not guess, do not force through blockers, and do not broaden scope to escape.
 ```text
 Proof target: ...
 Suggested command/scenario: ...
+Baseline: <before> → <after>
 Known unverified: ...
 External skill results: <facts/blocked/none>
 ```
@@ -233,4 +236,5 @@ Before leaving this skill, confirm:
 - [ ] Slices exist when work is multi-step.
 - [ ] Code Comment Discipline check is complete — every Spec/Plan/project-convention or non-obvious-boundary comment requirement is satisfied.
 - [ ] Diff self-check is complete.
+- [ ] Surface mapped (callers, decisions) and baseline delta recorded before and after.
 - [ ] Proof command/scenario is ready for `devflow-prove`.

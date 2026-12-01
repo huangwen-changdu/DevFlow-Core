@@ -97,6 +97,22 @@
     "negativeConstraints": ["new behavior never uses Fast Small-fix", "Build blocked: open product decision"]
   },
   {
+    "id": "change-surface-baseline",
+    "scenario": "Scenario 2F: Change Surface and Baseline Delta",
+    "layers": ["Prompt Surface", "Context", "Eval/Verifier", "Orchestration/Slices"],
+    "expectedRoute": "Build",
+    "command": "trigger:verify",
+    "scenarioEvidence": [
+      "Callers: <search command> → <consumers / none>",
+      "Decisions: none",
+      "Baseline: <before> → <after>",
+      "Baseline: <failing set before → after, or n/a>",
+      "only the delta counts"
+    ],
+    "commandEvidence": ["Skill Trigger Verification Report"],
+    "negativeConstraints": ["A pre-existing failure is not a new break", "only the delta counts"]
+  },
+  {
     "id": "first-principles-cut",
     "scenario": "Scenario 1C-A: First Principles Cut",
     "layers": ["Harness/Validation", "Context"],

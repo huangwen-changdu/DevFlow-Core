@@ -1,6 +1,6 @@
 # 功能索引（INDEX）
 
-> 摘要: 用途=AI 进入仓库的第一跳，一行一路由：有什么功能、触发词是什么、入口在哪、怎么验证 | 维护=Prove PASS 后由 devflow-learn 新增或更新行 | 机检=node scripts/devflow-plan.js --index | 更新日=2026-11-25
+> 摘要: 用途=AI 进入仓库的第一跳，一行一路由：有什么功能、触发词是什么、入口在哪、怎么验证 | 维护=Prove PASS 后由 devflow-learn 新增或更新行 | 机检=node scripts/devflow-plan.js --index | 更新日=2026-11-26
 
 ## 检索方式（给 AI 的用法）
 
@@ -37,6 +37,7 @@
 | 规则健康与淘汰 | 每条常驻规则记录最近一次真实拦截与季度复核决定；90 天无案例降级或删除，避免规则只增不减 | 规则健康, rule health, 规则淘汰, 90 天, 季度复核, 降级, 规则太多 | `docs/rule-health.md` | active | `npm run docs:verify` | docs/rule-health.md, docs/INDEX.md | - | 2026-11-25 |
 | Hotfix 行自动生成 | 一条命令把缺陷修复的日期、症状、根因、改动点、模块与验证命令格式化成台账行；缺失时自动建表头 | hotfix 行, 缺陷记录, 自动记录, --hotfix, 修完记一笔 | `node scripts/devflow-docs.js --hotfix` | active | `npm run docs:verify` | scripts/devflow-docs.js, docs/hotfix-log.md | - | 2026-11-25 |
 | 仓库级质量审计 | 按 bug → 风险 → 规模 → 测试 → 速度 → lean 排序，先声明 assumed load；质量 finding 带具体案例与四要素、最多 20 条；lean 删减单独全量输出，每条一行、带具体替换（内联/最多 6 行/无替换写明），不设上限也不折成计数；清单后 `Apply next` 按 handoff 路径列出所有可安全落地的项、不设条数上限，audit 仍不动手；只报告，不设完成门，完成判定仍归 `devflow-prove` | 审计, audit, 代码体检, 全仓检查, 有什么问题, 能删什么, 过度工程, 死代码, 风险, 性能隐患 | `/devflow-audit` | active | `npm run verify:all` | skills/devflow-audit/SKILL.md, skills/devflow-audit/references/full-quality-audit.md | - | 2026-11-15 |
+| 变更面映射与基线增量 | Build 动手前先用真实搜索命令列出直接调用方与镜像，并记录计划留空的决策点及理由；改前改后各跑一次同一检查，只认失败集增量，Prove 引用同一份 baseline | 变更面, 调用方, callers, 镜像, 自由决策点, 决策点, baseline, 基线, 失败集, 增量, 改前改后, 既有失败, 计划稳写码不稳 | `skills/devflow-build/references/build-methods.md` + `skills/devflow-prove/SKILL.md` | active | `npm run trigger:verify` | skills/devflow-build/references/build-methods.md, skills/devflow-build/SKILL.md, skills/devflow-prove/SKILL.md, scripts/capability-eval-scenarios.json | - | 2026-11-26 |
 
 ## 维护机制
 

@@ -27,6 +27,29 @@ Build owns how. A v2 plan task gives `Files`, `Change`, `Acceptance`, `Verify`, 
 
 After a slice passes its verification, write back the plan's `## Progress` row: `doing` while in flight, `done` with the command and key result when verified. On a legacy plan without a Progress table, report the same evidence in the completion message.
 
+## Change Surface Mapping
+
+A plan fixes the boundary; it cannot fix what the executor never looks at. Two failures survive a good plan: a choice the plan left open, and a consumer nobody traced. Before the first edit record:
+
+```text
+Callers: <search command> → <callers, registrations, mirrors found; or none>
+Decisions: none | <the choice two implementations both satisfy> — <why this one>
+```
+
+- Search every symbol being changed for callers, registrations, mirrors, and serialized contracts. The command plus its real output is the evidence; `none` must name the search that returned nothing.
+- A point where two implementations both satisfy `Acceptance` is a decision, not an implementation detail. Settle it here with its reason. A decision that moves behavior, boundary, a shared contract, or a protected surface is `BUILD_BLOCKED`.
+- One rule mirrored across files is one slice. Landing it in one file and forgetting the mirror is the usual way the first file is right and the second is not.
+
+## Baseline Delta
+
+Run the narrowest check once before the first edit and record the command, exit code, and failing set. Run the same check after the last edit.
+
+- A failure present in both runs is pre-existing: name it, do not own it, and do not repair it inside this diff.
+- A failure present only after the edit belongs to this change: return `BUILD_BLOCKED` facts or revert that slice.
+- Judge by the exit code and the failing set. Scanning output text for `error` or `failed` misreads warnings that merely contain the word.
+
+Carry `Baseline: <before> → <after>` into the handoff; Prove cites the same delta.
+
 ## Readability Outcome Check
 
 Before handoff, review changed code from the perspective of a maintainer familiar with the project but not this change. Use names, structure, extraction, comments, and tests as appropriate; do not apply any technique mechanically.

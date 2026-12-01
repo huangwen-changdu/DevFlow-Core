@@ -57,7 +57,7 @@ node scripts/devflow-skills.js --migrate          # remove verified legacy dupli
 node scripts/devflow-skills.js --migrate --force  # remove every shipped legacy copy after review
 ```
 
-`--migrate` removes a legacy file when its bytes match the installed `.agents/skills/` copy or the hash recorded by the previous manifest, comparing with line endings normalised. It stops without deleting while any installed file is missing or differs, so review the `changed:` list before adding `--force`; anything still unmatched is kept and listed as `kept legacy (differs)`, and project-owned skills under `skills/` are never touched.
+`--migrate` removes a legacy file when its bytes match the installed `.agents/skills/` copy or the hash recorded by the previous manifest, comparing with line endings normalised. It stops without deleting while any installed file is missing or differs, so review the `changed:` list before adding `--force`; anything still unmatched is kept and listed as `kept legacy (differs)`, and project-owned skills under `skills/` are never touched. `AGENTS.md` is checked before every write: local headings are merged into the new contract, an unmappable difference fails as a conflict without touching the file, and `--force` never replaces it. `.claude/settings.json` is always merged, so custom `permissions` survive.
 
 ## Codex
 

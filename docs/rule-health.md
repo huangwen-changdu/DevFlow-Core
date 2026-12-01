@@ -30,6 +30,7 @@
 | Skill budget check | `scripts/devflow-budget.js` | baseline 2026-11-25 | 2027-02-23 | observe |
 | Scenario coverage | `scripts/report-scenario-coverage.js` | baseline 2026-11-25 | 2027-02-23 | observe |
 | Rule health review | this file | baseline 2026-11-25 | 2027-02-23 | observe |
+| Change surface and baseline delta | `devflow-build` / `devflow-prove` | baseline 2026-11-26 | 2027-02-24 | observe |
 
 多数规则目前只有 baseline，没有真实拦截案例；这不是删除依据，而是复核起点。下一季度先看 `Fast Small-fix`、`Prove tier`、`Route consistency` 三条：如果 90 天内没有一次真实拦截，就降级为提示，把固定成本还给改动。
 

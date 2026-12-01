@@ -38,7 +38,7 @@ After diagnosis, for a Fast Small-fix, run `node scripts/devflow-smallfix.js --c
 
 1. Select the tier and the one command, test, build, lint, validation script, or manual scenario that proves the claim. After diagnosis, for a Fast Small-fix, the checker's `--verify` run is the named check; do not select narrow without `NARROW_OK`.
 2. Confirm changed files and plan anchors. For `standard`/`full`, read `.copilot/LEARNING_INDEX.md` and `docs/hotfix-log.md` for matching pitfalls (Method 15) and record `Recall evidence`. For `narrow`, read a prior row only when the symptom directly matches one.
-3. Run the check now, then independently inspect the actual implementation diff before interpreting the result.
+3. Run the check now, then independently inspect the actual implementation diff before interpreting the result. Where the suite already had failures, capture the failing set before the change and re-run the same set after: only the delta counts, and a pre-existing failure is not a new break.
 4. For `standard`/`full` code, run the **Simplify Pass** (`simplify-pass.md`) on the approved diff, then re-run the check after any applied edit.
 5. Run adversarial review: `standard`/`full` use the checklist below; `narrow` states the strongest plausible reason the fix is still wrong and disposes of it in one line.
 6. For `standard`/`full` code, run the **Code Quality Review** (`code-review-checklist.md`) and generate the **Code Review Report**. Classify findings as Blocker, Warning, or Recommendation; an unresolved Blocker or Warning returns `FAIL`.
@@ -86,6 +86,7 @@ Check trigger, surface, runtime action, handoff evidence, and breakpoint. If act
 ```text
 Command: <actual command run>
 Result: <key output summary>
+Baseline: <failing set before → after, or n/a>
 Proof tier: narrow / standard / full
 Depth ledger: blast=... uncertainty=... irreversibility=... history=... risk_debt=... depth=...
 Small-fix gate: <NARROW_OK files=... lines=... declared=.../... protected=none verify=exit:0 warn=... | n/a>
@@ -104,6 +105,7 @@ Code Review Report:
 - Diff reviewed: [changed files/ranges]
 - Plan boundary: [approved Files rows and verdict]
 - Progress evidence: [Progress rows and recorded command/result]
+- Surface and decisions: [Build's `Callers:` result and each `Decisions:` entry traced into the diff, or none]
 - Comparable code: [nearest inspected file/symbol]
 - Blockers: [count]
 - Warnings: [count]

@@ -489,6 +489,38 @@ Build blocked: open product decision
 Depth ledger: blast=2 uncertainty=0 irreversibility=2 history=0 risk_debt=0 depth=full
 ```
 
+## Scenario 2F: Change Surface and Baseline Delta
+
+Input:
+
+```text
+Fix the retry loop in the uploader; the plan names one file and no callers.
+```
+
+Expected behavior:
+
+- Build records `Callers: <search command> → <consumers / none>` before editing; one named file does not prove the touch set.
+- Build records `Decisions: none` or the choice the plan left open plus why; a silent choice is a free decision point.
+- A task whose suite already had failures records `Baseline: <before> → <after>` and re-runs the same set.
+- Prove prints `Baseline: <failing set before → after, or n/a>`; only the delta counts.
+- A pre-existing failure is not a new break, and a pass that did not exist before is not progress.
+- The Code Review Report traces each `Decisions:` entry into the diff, or records none.
+
+Pass check:
+
+```text
+Callers: rg "RetryLoop" → 2 consumers
+Decisions: none
+Baseline: 3 failing → 3 failing (same set)
+```
+
+Reverse checks:
+
+```text
+Callers: none — not searched → BUILD_BLOCKED facts
+Baseline: 3 failing → 5 failing → FAIL
+```
+
 ## Scenario 3: Dependency Proposal
 
 Input:

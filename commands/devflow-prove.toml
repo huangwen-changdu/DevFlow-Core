@@ -14,6 +14,7 @@ Report only:
 
 Command: <actual command run>
 Result: <key output summary>
+Baseline: <failing set before → after, or n/a>
 Proof tier: narrow / standard / full
 Depth ledger: blast=... uncertainty=... irreversibility=... history=... risk_debt=... depth=...
 Small-fix gate: <NARROW_OK files=... lines=... declared=.../... protected=none verify=exit:0 warn=... | n/a>
