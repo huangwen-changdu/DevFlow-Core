@@ -49,7 +49,7 @@ Budget by route, counted in files read before `Change`:
 | Build | 8 | an approved plan names more anchors than the budget |
 | Recovery | 5 | the failure spans more than one module |
 
-Count a read whenever file content enters the context, whichever tool produced it: a direct read, a `cat`/`grep`/`sed`/`awk` that prints file bodies, a script that dumps files, or a subagent's read. Count each file once; re-reading the same file is free. Output that carries no file content does not count: a command's exit code and summary line, or a checker's PASS/FAIL verdict.
+Count a project-file read whenever file content enters the context, whichever tool produced it: a direct read, a `cat`/`grep`/`sed`/`awk` that prints file bodies, a script that dumps files, or a subagent's read. Count each file once; re-reading the same file is free. Loading active DevFlow instructions and matching external skill content is outside the project-file read budget. Project files read while applying a skill still count. Output with no file content, such as a command's exit code or a checker's verdict, does not count.
 
 The first read happens before the route is known, so that line uses `route pending` and a cap of 3. After the route is selected, re-emit the line only when the cap changes, naming the route it came from.
 
@@ -66,7 +66,7 @@ Read the narrowest useful facts:
 3. `.copilot/LEARNING_INDEX.md`: match `Scope: global` preference cards first (few, cross-project), then `project` cards whose Trigger and Scope match. Apply known preferences and report the count in Activation Evidence.
 4. `docs/project-knowledge/AI-START-HERE.md` or `index.md`, then only navigation-selected documents.
 5. `graphify-out/GRAPH_REPORT.md` when architecture impact is in scope.
-6. Available environment skills; record a matching specialist skill without widening DevFlow scope. For a matched specialist, record the bounded-work contract:
+6. Available environment skills. In each participating stage, match against the work at hand, including skills that become relevant after Sense. Use the host skill mechanism before the relevant decision or action. Reuse loaded instructions in the same context. A list entry or plan declaration records a match; the tool call loads its instructions. With no match, record `none` and continue. For each match, record the bounded-work contract:
 
 ```text
 Owner: current DevFlow node
@@ -77,7 +77,7 @@ Return: result / not-applicable / failure facts
 The current owner evaluates the return using its existing gate.
 ```
 
-A specialist result cannot alter depth, approval, direct-success, or Core-return rules; DevFlow remains the lifecycle meta-skill.
+A specialist result stays within the current node's work and approved scope. DevFlow retains route, depth, approval, handoff, and final judgment. Record a missing skill or failed load with its impact. Continue when the current work can proceed without it.
 
 Missing indexes or references are non-blocking and must not create storage.
 

@@ -8,6 +8,8 @@ Read the shared `skills/devflow-core/references/depth-ledger.md` before splittin
 
 ## Touch Set
 
+Before settling technical choices or drafting tasks, consider Cut's `External Skills` and match the host's available skills against the planned work. Load matches via the host per Method 1 in `core-methods.md`, reusing instructions already in context. Apply the findings within Cut scope and carry the declarations, including new matches, in the plan header. Turn relevant findings into checks in the affected tasks.
+
 State the intended touch set once, before tasks: the files and the responsibility each one carries. Reuse the nearest owner when it already has the responsibility. If no target can hold the responsibility without a materially different concern, return the fact to Core instead of inventing a generic abstraction.
 
 The v2 Plan Pack has no `File Structure` table, and a legacy plan keeps its own. The per-task `Files` rows are the touch set; a global table would only restate them.
@@ -98,7 +100,7 @@ An executor — the main agent itself, one delegated subagent, or one fan-out su
 
 When an edit cannot be applied, a `Verify` fails, or a bounded read finds changed contract behavior, the executor returns the observed difference — affected file/anchor, actual behavior, blocked verification, and the smallest replan decision — as facts to `devflow-core`. It never guesses past a mismatch.
 
-The executor also receives the header `External Skills` declaration with the six fields. A declared specialist's return facts — result, not-applicable, or failure — belong to that task's Progress evidence and travel with the merged handoff into Prove. Loading a skill without its returned facts stays 已加载, and a specialist that could not run is recorded 未执行 or 受阻 in the receipt; neither may be relabeled 不适用 or omitted from the handoff.
+The executor also receives any header `External Skills` declarations. It checks the current task for new matches even when the header is missing or says `none`. Each specialist's returned facts — result, not-applicable, or failure — belong to task Progress evidence and travel with the merged handoff into Prove. Loading without a result stays 已加载. Record a relevant skill that did not run as 未执行 or 受阻.
 
 ### Fan-out
 

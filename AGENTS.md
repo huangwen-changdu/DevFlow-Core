@@ -48,7 +48,7 @@ Every task ends with one fenced receipt (执行回执), last: `▸ devflow · <n
 
 ## Skills and Fallback
 
-Load `.agents/skills/devflow-core/SKILL.md` first (source `skills/`), then only the lifecycle reference Core selects; `skills/...` paths resolve there. Resolve skills/checkers from the project, then `~/.agents`, `~/.claude`, `~/.codex`, `~/.dsh`. A matching environment skill may do bounded work and returns result/not-applicable/failure facts; it never selects route, depth, approval, or final status. A missing skill, index, or checker is non-blocking and never a reason to stop. When skills are unavailable, this file is the whole procedure.
+Load `.agents/skills/devflow-core/SKILL.md` first; resolve `skills/...` under that skill root (source `skills/`). Load only the selected DevFlow lifecycle reference. Load matching external skills via the host outside the project-file read budget, within the current gate and scope. Record the result or why the skill could not run. Resolve skills/checkers project-first, then `~/.agents`, `~/.claude`, `~/.codex`, `~/.dsh`. Missing sources alone do not block work. When skills are unavailable, this file is the whole procedure.
 
 ## Always-On Rules
 

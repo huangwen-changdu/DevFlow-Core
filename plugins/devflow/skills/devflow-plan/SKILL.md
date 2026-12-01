@@ -16,7 +16,7 @@ Turn an A/B `CUT_PASS`-bounded approved design or confirmed Spec into one review
 ## Authoring Process
 
 1. Read only source material, code, tests, and conventions relevant to the approved scope. Load `skills/devflow-spec/references/spec-plan-methods.md` and `skills/devflow-plan/references/plan-methods.md` before applying Plan Pack mechanics.
-2. Map the intended touch set once: list the files and the responsibility each one carries. Reuse existing modules and name the intended file operation. Close each choice an executor would otherwise make silently, or record it as an open decision.
+2. Load matching external skills via the host per `plan-methods.md` before settling technical choices. Map the files and their responsibilities, reuse existing modules, and record the intended file operations. Settle choices an executor would otherwise make silently, or record them as open decisions.
 3. Do the bounded investigation needed to write correct tasks and record it under `## Recon` as a command plus the output it produced; only reusable lessons belong in a learning card.
 4. Split by delivery unit: one task = one independently verifiable deliverable and the smallest unit worth a fresh reviewer's gate — split only where a reviewer could meaningfully reject one task while approving its neighbor, and fold setup, configuration, scaffolding, and documentation into the task whose deliverable needs them. Split whenever `Acceptance` needs `且`/`and` to join two independently verifiable results; keep one task when the same rule mirrors across files — mirrored edits are one delivery unit, not one task per file. Each task carries `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing` so an executor can act on it without reading another task.
 5. Write the plan using the required header, task contract, and `## Progress` table below.
@@ -38,7 +38,7 @@ Status: draft | approved | in-progress | done | abandoned
 Goal: <outcome>
 Not doing: <scope excluded>
 Cut: 做 <included> | 不做 <excluded> | 复用 <reused capability> | 验证 <verification> | Rejected: <at least one cut candidate, or none plus evidence why nothing could be cut>
-External Skills: none | <specialist declaration> (optional; inherited from the Cut Decision)
+External Skills: none | <specialist declarations> (optional on read)
 Source: <approved design or docs/specs/YYYY-MM-DD-<short-kebab-name>.md> (optional)
 Execution mode: sequential | single-subagent | fan-out (optional; ask and record at approval)
 Landed: <date and fresh evidence> (completion only)
@@ -89,7 +89,7 @@ Every evidence item is admissible at one of two levels. Level 1 is a re-runnable
 
 `Interfaces` appears only when `Execution mode` is `single-subagent` or `fan-out`, the only case where an executor receives one task without the rest of the plan.
 
-Inherit `External Skills` from the Cut Decision unchanged; the plan header `External Skills` line is the carrier into Build and Prove: it records `none` or the specialist declaration (role, expected evidence, return facts). A plan without the line keeps validating — absence reads as no declaration. When a specialist skill is declared, merge its core quality checks into the affected tasks' `Acceptance` and `Verify` fields — the Plan Pack is the only channel that carries external-skill quality requirements into Build and Prove. A declared skill never widens the Cut scope; if its recommendation exceeds the Cut Decision, return the scope-drift facts to `devflow-core`.
+For handoff, the plan header `External Skills` line is the carrier into Build and Prove. Carry Cut's entries and add new matches with role, expected evidence, and return facts. Use `none` for no match. A missing line keeps validating and Build still checks for matches. Put applicable checks in the task's `Acceptance` and `Verify`. Return scope-drift facts to `devflow-core`.
 
 `Execution mode` is not part of Cut scope; it changes only whether the checker requires each task's `Interfaces` block. It is asked at approval and recorded so Build knows how to run tasks.
 
@@ -129,7 +129,7 @@ Plan generation does not repeat Cut, perform Build or Prove, prescribe independe
 Before leaving this skill, confirm:
 
 - [ ] `Cut` is one line with 做 / 不做 / 复用 / 验证 and a non-empty `Rejected`.
-- [ ] `External Skills` is inherited from the Cut Decision; declared skills' quality checks are merged into task `Acceptance`/`Verify`.
+- [ ] `External Skills` carries Cut entries and Plan matches; applicable checks appear in task `Acceptance`/`Verify`.
 - [ ] Execution mode was asked at approval and recorded; a subagent mode added the `Interfaces` blocks and re-ran the checker.
 - [ ] Plan header `Status` and the `docs/plans/INDEX.md` row both read `approved` on approval.
 - [ ] Approved design or saved spec is cited as optional `Source`.

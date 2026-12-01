@@ -31,8 +31,10 @@ graph TD
     PROVE -->|"FAIL/BLOCKED"| CORE
     PUA -->|"recovery facts"| CORE
     CORE -->|"recovery"| PUA
-    EXT -.->|"guides selected work"| CUT
-    EXT -.->|"declared at Cut; Build loads and returns facts"| BUILD
+    EXT -.->|"load relevant expertise before design"| SPEC
+    EXT -.->|"load before scope and reuse decisions"| CUT
+    EXT -.->|"load before drafting tasks"| PLAN
+    EXT -.->|"load declarations and new task matches"| BUILD
 ```
 
 ## Runtime Chain
@@ -52,7 +54,7 @@ Proof FAIL/BLOCKED, and PUA recovery return facts to Core.
 - Brainstorm preserves Semantic Echo-Back, clarification, and the fixed Confirmed request before it presents A/B/C.
 - Users select A/B/C. Brainstorm never infers a depth.
 - Spec, Cut, Plan, and Build follow only the direct success edges shown above.
-- External Skills: Cut declares the specialist, Plan inherits the declaration, Build loads it; the returned result / not-applicable / failure facts travel with the single Prove handoff. A loaded skill without returned facts is 已加载, not 已执行.
+- External Skills: Spec, Cut, Plan, and Build load matching skills before the relevant work. Plan carries Cut's declarations and new planning matches. Build checks for new matches even if the plan has no declaration. Results travel with the single Prove handoff. A loaded skill without a result is 已加载.
 - Core decides every non-unique, blocked, failed, recovery, or changed-intent transition.
 - Any completion claim enters Prove. PASS enters Learn; FAIL or BLOCKED returns facts to Core.
 - Prove selects `narrow`, `standard`, or `full`; the simplify pass (`simplify-pass.md`) runs on standard/full code changes before their reviews, and applied simplifications make earlier evidence stale and require a re-run.

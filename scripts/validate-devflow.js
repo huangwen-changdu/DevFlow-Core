@@ -166,6 +166,18 @@ function assertCapabilityContract(coreMethods, handoffSurfaces) {
   for (const [rel, body] of handoffSurfaces) {
     assert(!body.includes("(role: guides execution)"), `${rel} must not fix External Skills to guidance-only`);
   }
+  for (const [rel, evidence] of [
+    ["AGENTS.md", "Load only the selected DevFlow lifecycle reference. Load matching external skills"],
+    ["skills/devflow-core/SKILL.md", "applies only to DevFlow lifecycle references"],
+    ["skills/devflow-core/references/core-methods.md", "matching external skill content is outside the project-file read budget"],
+    ["skills/devflow-core/references/core-methods.md", "Project files read while applying a skill still count"],
+    ["skills/devflow-spec/SKILL.md", "Before comparing approaches, load matching external skills"],
+    ["skills/devflow-plan/SKILL.md", "before settling technical choices"],
+    ["skills/devflow-build/SKILL.md", "Match the task even if the header is absent or `none`"],
+    ["skills/devflow-build/references/build-methods.md", "Send recommendations outside the approved scope to Core as scope-drift facts"]
+  ]) {
+    assert(read(rel).includes(evidence), `External skill loading: ${rel} missing ${evidence}`);
+  }
 
   // Shared execution receipt: one definition in core-methods.md; owners cite it instead of redefining a form.
   assert(coreMethods.includes("Execution receipt (执行回执)"), "core-methods.md must define the shared execution receipt");

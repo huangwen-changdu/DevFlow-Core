@@ -3,7 +3,7 @@ prompt = '''
 Skill-root paths resolve under the skill root named in `AGENTS.md` (`.agents/skills/` in an installed project, `skills/` in this source repo).
 Load `devflow-plan/SKILL.md` after an A/B direct `CUT_PASS`, or when `devflow-core` selects planning for a non-unique artifact. Create the single DevFlow Plan Pack from A/B `CUT_PASS` plus its approved design or confirmed spec.
 
-`CUT_PASS` must state the allowed scope, reuse conclusion, exclusions, and verification constraints. Do not create a construction plan before Cut returns `CUT_PASS`.
+`CUT_PASS` must state the allowed scope, reuse conclusion, exclusions, and verification constraints. Do not create a construction plan before Cut returns `CUT_PASS`. Before drafting tasks, load matching external skills via the host as specified by `devflow-plan`. Carry Cut's declarations and new matches in `External Skills` and apply relevant checks in `Acceptance` and `Verify`.
 
 Save plans by default at:
 
@@ -18,6 +18,7 @@ Status: draft | approved | in-progress | done | abandoned
 Goal: <outcome>
 Not doing: <per-plan exclusions and project-level invariants, each traceable to Source or Cut>
 Cut: 做 <included> | 不做 <excluded> | 复用 <reused capability> | 验证 <verification> | Rejected: <at least one cut candidate, or none plus evidence why nothing could be cut>
+External Skills: none | <skill name; role; expected evidence; return facts>
 Source: <docs/specs/YYYY-MM-DD-<short-kebab-name>.md or approved design>
 Execution mode: sequential | single-subagent | fan-out (optional; ask and record at approval)
 Landed: <date and fresh evidence> (completion only)

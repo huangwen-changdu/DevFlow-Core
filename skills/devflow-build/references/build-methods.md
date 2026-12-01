@@ -40,6 +40,8 @@ Decisions: none | <the choice two implementations both satisfy> — <why this on
 - A point where two implementations both satisfy `Acceptance` is a decision, not an implementation detail. Settle it here with its reason. A decision that moves behavior, boundary, a shared contract, or a protected surface is `BUILD_BLOCKED`.
 - One rule mirrored across files is one slice. Landing it in one file and forgetting the mirror is the usual way the first file is right and the second is not.
 
+Before editing each task, check declared `External Skills` from the Plan or Cut and match available skills against the task's files, dependencies, and work. Do this for direct, resumed, and delegated execution, including older plans with no declarations. Apply Method 1 in `core-methods.md`: load applicable matches via the host or reuse them in the current context. Record why a declaration does not apply, any load failure, and the concrete result used. Send recommendations outside the approved scope to Core as scope-drift facts.
+
 ## Baseline Delta
 
 Run the narrowest check once before the first edit and record the command, exit code, and failing set. Run the same check after the last edit.
@@ -76,7 +78,7 @@ Run the anti-AI-voice quality gates alongside the Readability Outcome Check befo
 
 Close the gates with the shared execution receipt (`core-methods.md`): name the checked objects — which message, commit text, document, or UI output — the hits found and fixed or 无命中, and cite the existing artifact (for UI output the recorded six-axis scores ride in proof evidence). A non-visual task records the visual check 不适用 with that reason; a gate whose condition held but did not run stays 未执行 or 受阻 in the receipt.
 
-The same receipt discipline covers dispatch and specialists: when the plan's execution mode cannot run — the subagent tool or a declared specialist is unavailable — record 受阻 with the missing capability and the facts it would have produced. Silently switching modes, or claiming subagent output without a returned result, is 未执行; a specialist that cannot run records 受阻, not 不适用 or a silent skip. Neither is ever relabeled into a completed task.
+The same receipt discipline covers dispatch and specialists. A missing executor blocks the selected execution mode. Record silent mode switches and claimed subagent work without a returned result as 未执行. Whether declared or newly matched, a specialist that cannot run records 受阻, not 不适用 or a silent skip. Record what evidence is missing and block the task only if it depends on that evidence. Carry specialist results and exceptions in the task's Progress evidence and the Prove handoff.
 
 ## Build Comments
 

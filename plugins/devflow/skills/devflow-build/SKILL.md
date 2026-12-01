@@ -21,7 +21,7 @@ Load `skills/devflow-build/references/build-methods.md` before implementation sl
 
 There is no broad pre-edit plan review. The executor reads the current task's `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing`, and may read the task's named anchors plus one directly changed neighbor to choose the smallest implementation. Build owns how inside the task boundary; it must not broadly rediscover the repository, redesign outside the task boundary, silently repair the plan, or expand scope. An anchor mismatch or verification failure must stop and return `BUILD_BLOCKED` with facts to `devflow-core`: mismatch, affected anchor, smallest replan decision.
 
-Every skill declared in `External Skills` (Cut Decision or plan header) must be loaded through the platform's skill mechanism, or the reason it does not apply recorded; loading alone is not completion — Build needs the specialist's returned result, not-applicable, or failure facts. A result implying structure outside the approved scope returns scope-drift facts to `devflow-core`, not silent adoption. Loading stays mandatory.
+Before editing each task, load applicable `External Skills` declarations and matching undeclared external skills via the host. Match the task even if the header is absent or `none`. Follow `build-methods.md` for results and scope-drift handling.
 
 For Depth C (no Plan Pack), the approved design contract is the execution spec: edit directly from it without a separate reconciliation pass. Depth C keeps Build freedom inside the Cut Decision; it does not skip the Stop Protocol.
 
@@ -207,7 +207,7 @@ If any file has no goal link, remove that change.
 🛑 STOP — stop executing immediately and return `BUILD_BLOCKED` with the blocking facts to `devflow-core` when:
 
 - an edit cannot be applied or a verification fails (dead anchor, stale behavior, missing interface, unclear step)
-- a dependency, tool, or declared external skill is missing and the task depends on it, or its returned failure facts block the approved work
+- a dependency, tool, or applicable external skill is missing and the task depends on it, or its failure blocks the approved work
 - verification fails repeatedly for the same task
 - the plan has a critical gap that prevents starting or continuing
 
@@ -230,7 +230,7 @@ External skill results: <facts/blocked/none>
 Before leaving this skill, confirm:
 
 - [ ] Direct Execution completed — each task's spec was edited directly and verified, or actual failures were returned to `devflow-core` as `BUILD_BLOCKED`.
-- [ ] Declared external skills were loaded, or the exception reason was recorded in `Skills loaded`.
+- [ ] Applicable external skills were loaded and their results or exception reasons recorded.
 - [ ] Build contract exists.
 - [ ] Cut gates passed or were run.
 - [ ] Slices exist when work is multi-step.

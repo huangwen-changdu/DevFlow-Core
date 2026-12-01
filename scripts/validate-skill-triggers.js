@@ -303,12 +303,18 @@ const scenarios = [
   },
   {
     name: "external skill result continuity",
-    route: "Cut -> Plan -> Build -> Prove",
-    input: "Use a specialist skill inside the approved export change and carry its returned facts to proof.",
+    route: "Spec/Cut -> Plan -> Build -> Prove",
+    input: "Plan an order export backed by SqlSugar, then resume an approved Plan Pack without External Skills. Apply matching specialist checks and carry their results to proof.",
     evidence: [
+      ["skills/devflow-spec/SKILL.md", "Before comparing approaches, load matching external skills via the host"],
+      ["skills/devflow-cut/SKILL.md", "Before deciding scope or reuse, load matching external skills via the host"],
       ["skills/devflow-cut/SKILL.md", "inherited by the Plan Pack and loaded by Build"],
+      ["skills/devflow-plan/SKILL.md", "Load matching external skills via the host per `plan-methods.md` before settling technical choices"],
       ["skills/devflow-plan/SKILL.md", "the plan header `External Skills` line is the carrier into Build and Prove"],
+      ["commands/devflow-plan.toml", "Before drafting tasks, load matching external skills via the host"],
       ["skills/devflow-plan/references/plan-methods.md", "returned facts"],
+      ["skills/devflow-build/SKILL.md", "matching undeclared external skills via the host"],
+      ["skills/devflow-build/references/build-methods.md", "including older plans with no declarations"],
       ["skills/devflow-build/SKILL.md", "External skill results: <facts/blocked/none>"],
       ["skills/devflow-build/references/build-methods.md", "a specialist that cannot run records 受阻, not 不适用 or a silent skip"],
       ["skills/devflow-prove/references/proof-recovery-methods.md", "execution receipt"]
