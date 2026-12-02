@@ -20,7 +20,7 @@ the target project's `AGENTS.md`:
 
 ````markdown
 # DevFlow
-Development work: load the `devflow-core` skill first, then `skills/devflow-core/references/core-methods.md`, then only the lifecycle reference Core selects.
+Development work: load the `devflow-core` skill first, then `skills/devflow-core/references/core-methods.md`, then only the DevFlow lifecycle reference Core selects; load matching external skills through the host when their triggers match.
 Independent review: load `devflow-adversarial` or `devflow-find-fault` directly only when explicitly requested.
 Do not claim completion without `devflow-prove` evidence and its adversarial review.
 ````

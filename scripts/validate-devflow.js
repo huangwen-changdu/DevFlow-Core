@@ -174,7 +174,11 @@ function assertCapabilityContract(coreMethods, handoffSurfaces) {
     ["skills/devflow-spec/SKILL.md", "Before comparing approaches, load matching external skills"],
     ["skills/devflow-plan/SKILL.md", "before settling technical choices"],
     ["skills/devflow-build/SKILL.md", "Match the task even if the header is absent or `none`"],
-    ["skills/devflow-build/references/build-methods.md", "Send recommendations outside the approved scope to Core as scope-drift facts"]
+    ["skills/devflow-build/references/build-methods.md", "Send recommendations outside the approved scope to Core as scope-drift facts"],
+    ["CLAUDE.md", "load matching external skills through the host"],
+    [".github/copilot-instructions.md", "load matching external skills through the host"],
+    [".codebuddy/rules/devflow-core/RULE.mdc", "loads matching external skills through the host"],
+    ["plugins/devflow/README.md", "load matching external skills through the host"]
   ]) {
     assert(read(rel).includes(evidence), `External skill loading: ${rel} missing ${evidence}`);
   }
