@@ -52,6 +52,18 @@ function assertPackagedAssetParity() {
 
 const scenarios = [
   {
+    name: "focused discovery and one confirmation",
+    route: "Design -> Brainstorm",
+    input: "Add CSV export with the existing filters, permission checks, and visible columns.",
+    evidence: [
+      ["skills/devflow-core/references/core-methods.md", "without asking permission to read more"],
+      ["skills/devflow-brainstorm/SKILL.md", "load matching external skills"],
+      ["skills/devflow-brainstorm/SKILL.md", "combine the echo-back, findings, and A/B/C gate"],
+      ["skills/devflow-brainstorm/SKILL.md", "wait for one explicit user selection"],
+      ["skills/devflow-prove/references/flow-self-test.md", "Scenario 1I: Focused Discovery And One Confirmation"]
+    ]
+  },
+  {
     name: "creative-work clarification",
     route: "Design",
     input: "Add an order export feature and modify its delivery behavior.",
@@ -192,15 +204,17 @@ const scenarios = [
       ["skills/devflow-plan/SKILL.md", "Six fields per task"],
       ["skills/devflow-plan/SKILL.md", "one delivery unit"],
       ["skills/devflow-plan/SKILL.md", "fresh reviewer's gate"],
-      ["skills/devflow-plan/SKILL.md", "broadly rediscover the repository"],
-      ["skills/devflow-build/SKILL.md", "one directly changed neighbor"],
+      ["skills/devflow-plan/SKILL.md", "without broad repository rediscovery"],
+      ["skills/devflow-build/SKILL.md", "evidence-backed local plan adjustment"],
+      ["skills/devflow-build/references/build-methods.md", "rerun the relevant verification"],
       ["scripts/devflow-plan.js", "maximumWorklistItems"],
       ["scripts/devflow-plan.js", "--index"],
       ["scripts/devflow-plan.js", "multiResult"],
       ["skills/devflow-prove/SKILL.md", "actual implementation diff"],
       ["skills/devflow-prove/SKILL.md", "Context loading is conditional"],
       ["skills/devflow-prove/SKILL.md", "unresolved Blocker or Warning"],
-      ["skills/devflow-prove/references/flow-self-test.md", "Scenario 5C: Diff-First Prove Quality Gate"]
+      ["skills/devflow-prove/references/flow-self-test.md", "Scenario 5C: Diff-First Prove Quality Gate"],
+      ["skills/devflow-prove/references/flow-self-test.md", "Scope drift or a failing check after focused correction returns `BUILD_BLOCKED`"]
     ]
   },
   {

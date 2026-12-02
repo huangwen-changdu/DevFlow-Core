@@ -32,32 +32,9 @@ Apply these principles to every route:
 
 ## Method 1: Context Map
 
-Declare a read budget before reading, and widen it only by naming why. Every task opens with one line:
+Start at the closest relevant source, test, or artifact. Follow callers, contracts, and diagnostics that can resolve a concrete uncertainty without asking permission to read more. When a wider investigation matters to the user, explain what evidence you still need and why. Stop exploring when the decision is supported or the remaining gap requires user input or unavailable evidence.
 
-```text
-Read plan: route pending | <route>; budget <n> files; reading <file — reason>; skipping <file — reason>
-```
-
-Budget by route, counted in files read before `Change`:
-
-| Route | Reads before Change | Widen when |
-|---|---:|---|
-| Problem | 8 | the symptom has more than one candidate entry point, or the fact chain crosses a module boundary |
-| Fast | the file the question names, or the one file that answers it; diagnosis uses the Problem budget (8), then a Small-fix adds 3 fix-phase reads | the answer spans more than one file, or diagnosis crosses a module boundary |
-| Design-lite | 3 | the touched flow crosses a module boundary |
-| Design | 8 | a contract, schema, or caller graph is involved |
-| Build | 8 | an approved plan names more anchors than the budget |
-| Recovery | 5 | the failure spans more than one module |
-
-Count a project-file read whenever file content enters the context, whichever tool produced it: a direct read, a `cat`/`grep`/`sed`/`awk` that prints file bodies, a script that dumps files, or a subagent's read. Count each file once; re-reading the same file is free. Loading active DevFlow instructions and matching external skill content is outside the project-file read budget. Project files read while applying a skill still count. Output with no file content, such as a command's exit code or a checker's verdict, does not count.
-
-The first read happens before the route is known, so that line uses `route pending` and a cap of 3. After the route is selected, re-emit the line only when the cap changes, naming the route it came from.
-
-When the budget is exhausted, stop and report instead of reading on:
-
-```text
-Read budget: <n>/<cap> files used; stopping. Known: <established facts>. Missing: <what one more read would settle>. Continue or narrow the request?
-```
+Any project-file read budget is a starting estimate. Loading active DevFlow instructions and matching external skill content is outside the project-file read budget.
 
 Read the narrowest useful facts:
 
@@ -109,7 +86,7 @@ Low-risk autonomy compresses clarification; it does not authorize implementation
 
 When Core selects Brainstorm for creative work — creating features, building components, adding functionality, modifying behavior, or defining an unapproved problem-directed change — load it before implementation. Clear low-risk existing behavior is the only creative-work bypass. Pure Q&A, lookup, verification, investigation-only reports, and already approved changes remain outside this entry gate.
 
-Read minimum facts, send a Semantic Echo-Back, resolve one real uncertainty at a time, and stop after this fixed artifact:
+Read relevant facts, echo the request, and resolve one material uncertainty at a time. A clear ordinary request may combine the echo-back, findings, and depth approval. An explicit grill or unresolved material uncertainty keeps the separate echo-back confirmation. Finish with this artifact:
 
 ```text
 Confirmed request:

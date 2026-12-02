@@ -45,11 +45,11 @@ DevFlow-Core 是一个可安装的 AI 编码代理工作流框架：把问题/�
 | 技能 | 职责一句话 | 关键引用 |
 |---|---|---|
 | `skills/devflow-core/` | 路由与非唯一选择（Problem/Fast/Design-lite/Design/Build/Recovery） | `references/core-methods.md` |
-| `skills/devflow-brainstorm/` | 语义回显 + 一次一问 + Confirmed request + A/B/C 门 | `references/interview-discipline.md` |
+| `skills/devflow-brainstorm/` | 澄清目标并推荐方向。清晰需求可合并回显与深度确认，由用户选择 A/B/C | `references/interview-discipline.md` |
 | `skills/devflow-spec/` | A 分支设计契约 + 保存 spec | `references/spec-plan-methods.md` |
 | `skills/devflow-plan/` | A/B 实现计划（Plan Pack） | `references/plan-methods.md` |
 | `skills/devflow-cut/` | 防过度工程；最小方案阶梯单一源在 SKILL.md（9 阶 + Ponytail 定义） | `references/cut-methods.md`、`references/native-capability-checklist.md` |
-| `skills/devflow-build/` | 最小改动 + 实现切片 | `references/build-methods.md` |
+| `skills/devflow-build/` | 最小改动、实现切片，以及记录和验证范围内的局部执行调整 | `references/build-methods.md` |
 | `skills/devflow-prove/` | 完成闸门（Command/Result/对抗审查/Judgment） | `references/proof-recovery-methods.md`、`references/code-review-checklist.md`、`references/flow-self-test.md` |
 | `skills/devflow-pua/` | 压力恢复（停、隔离、换方法） | `references/methodology-router.md`、`references/methodology-library.md`、`references/flavor-display.md` |
 | `skills/devflow-learn/` | PASS 复盘 + 学习卡（索引先行） | — |

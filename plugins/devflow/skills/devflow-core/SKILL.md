@@ -38,7 +38,7 @@ Before completion, reread every user-visible surface and wrapper, including file
 
 Read `skills/devflow-core/references/core-methods.md` before route selection. It supplies Method 0, shared route rules, and the owner map. Do not load all lifecycle references by default.
 
-Before the first read, emit one line: `Read plan:` followed by the route state, the budget in files, what you are reading and why, and what you are skipping and why. Apply the budget and the over-budget rule from `skills/devflow-core/references/core-methods.md` Method 1.
+Use Method 1 to guide discovery. Follow relevant evidence until you can decide or identify a material unknown. For longer investigations, share why the search widened when it matters to the user.
 
 Read the narrowest relevant project facts and match `docs/features/INDEX.md` and `docs/plans/INDEX.md`. Open only the matched entry. Filter indexes over 40 rows with `node scripts/devflow-plan.js --index --query 关键词`. Recall matching learning and project knowledge. Discover and load external skills when their triggers match the current work, following Method 1. The selected-owner reference limit applies only to DevFlow lifecycle references.
 
@@ -86,7 +86,7 @@ After discovery, read `skills/devflow-core/references/depth-ledger.md` and recor
 | Build | User asks to implement, fix, build, or land an approved change. | Select Cut, then Plan when construction needs several steps, then Build and Prove at `standard` or `full`. |
 | Recovery | Same target remains wrong after correction or proof failure. | Select PUA, consume recovery facts, then choose a different path. |
 
-Every creative or problem-directed change outside Fast Small-fix creates or updates one row in `docs/requirements.md`: Brainstorm writes `open` after `Confirmed request`, and Design-lite writes `open` with depth `C` when Brainstorm is skipped. Fast Small-fix creates no requirements row; a defect fix still appends one `docs/hotfix-log.md` row. Pure Q&A, lookup, read-only verification, and explicit independent reviews create no row.
+Every creative or problem-directed change outside Fast Small-fix creates or updates one row in `docs/requirements.md`: Brainstorm writes `open` after request confirmation and depth choice, and Design-lite writes `open` with depth `C` when Brainstorm is skipped. Fast Small-fix creates no requirements row; a defect fix still appends one `docs/hotfix-log.md` row. Pure Q&A, lookup, read-only verification, and explicit independent reviews create no row.
 
 ## Core Flow Map
 
@@ -108,7 +108,7 @@ Small-fix estimate exceeded, protected surface, or verification failure -> promo
 - Spec directly sends an approved A-branch Spec to Cut; a non-success result returns facts to Core.
 - Cut directly sends `CUT_PASS` A/B to Plan or C to Build; `CUT_REDUCE`, `CUT_REUSE`, and `CUT_BLOCKED` return facts to Core.
 - Plan directly sends an approved A/B Plan to Build; scope-drift facts return to Core.
-- Build returns `BUILD_BLOCKED` facts when its Plan Review or execution is blocked.
+- Build returns `BUILD_BLOCKED` for material drift or an execution blocker that cannot be resolved within the approved scope.
 - PUA returns recovery facts after its method switch.
 - Small-fix returns promotion facts to Core when its estimate, protected surface, or verification fails, or when `devflow-smallfix.js` returns `PROMOTE`; Core selects Design-lite or Build.
 - Prove returns PASS, FAIL, or BLOCKED for the selected tier and invokes Learn after a standard or full PASS; narrow records a one-line closure.

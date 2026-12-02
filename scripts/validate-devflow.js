@@ -170,7 +170,7 @@ function assertCapabilityContract(coreMethods, handoffSurfaces) {
     ["AGENTS.md", "Load only the selected DevFlow lifecycle reference. Load matching external skills"],
     ["skills/devflow-core/SKILL.md", "applies only to DevFlow lifecycle references"],
     ["skills/devflow-core/references/core-methods.md", "matching external skill content is outside the project-file read budget"],
-    ["skills/devflow-core/references/core-methods.md", "Project files read while applying a skill still count"],
+    ["skills/devflow-brainstorm/SKILL.md", "load matching external skills"],
     ["skills/devflow-spec/SKILL.md", "Before comparing approaches, load matching external skills"],
     ["skills/devflow-plan/SKILL.md", "before settling technical choices"],
     ["skills/devflow-build/SKILL.md", "Match the task even if the header is absent or `none`"],
@@ -199,24 +199,12 @@ function assertCapabilityContract(coreMethods, handoffSurfaces) {
   }
 }
 
-/** Guards the read budget: Sense must declare a countable cap and a stop rule, not an adjective. */
+/** Keeps scanning bounded by the current question rather than by an approval at a file count. */
 function assertReadBudgetContract(coreMethods, coreSkill) {
-  for (const term of ["Read plan:", "Read budget:", "Reads before Change", "route pending"]) {
-    assert(coreMethods.includes(term), `core-methods.md must own the read-budget contract: ${term}`);
-  }
-  assert(coreSkill.includes("Read plan:"), "devflow-core/SKILL.md must require the read plan line before the first read");
-  assert(
-    coreMethods.includes("file content enters the context"),
-    "core-methods.md read budget must count reads by content rather than by tool, or grep/cat bypasses the cap"
-  );
-  // The budget table and the route table are separate lists; without this guard a route can be
-  // added to one and silently missing from the other, which is how Problem went unbudgeted.
-  for (const route of ["Problem", "Fast", "Design-lite", "Design", "Build", "Recovery"]) {
-    assert(
-      new RegExp(`^\\| ${route} \\|`, "m").test(coreMethods),
-      `core-methods.md read budget must cover every route; missing ${route}`
-    );
-  }
+  assert(coreMethods.includes("without asking permission to read more"), "Sense must follow relevant evidence without a user gate");
+  assert(coreMethods.includes("Stop exploring when the decision is supported"), "Sense must stop exploratory reads once the decision is supported");
+  assert(coreSkill.includes("Use Method 1 to guide discovery"), "Core must route discovery to the shared read guidance");
+  assert(!coreMethods.includes("When the budget is exhausted, stop"), "Sense must not stop because of file count");
 }
 
 const coreMethods = read("skills/devflow-core/references/core-methods.md");
@@ -242,7 +230,7 @@ function assertBrainstormFollowUpContract(skill, discipline) {
     }
   }
 
-  assert(skill.includes("If exploration exposes a new decision-impact gap, return to step 4"), "Brainstorm must return multi-angle gaps to one-question clarification");
+  assert(skill.includes("If exploration exposes a new decision-impact gap, ask before proceeding"), "Brainstorm must resolve material gaps before approval");
   assert(discipline.includes("If an angle exposes a new decision-impact gap, return to One-Question Discipline"), "Interview discipline must return multi-angle gaps to one-question clarification");
 }
 
@@ -264,7 +252,9 @@ function assertBrainstormSelectionContract(skill) {
   const frontmatter = skill.slice(0, skill.indexOf("---", 3) + 3);
   assert(frontmatter.includes("explicit A/B/C depth gate"), "Brainstorm frontmatter must expose the A/B/C gate");
   assert(frontmatter.includes("user-selected predefined direct branch"), "Brainstorm frontmatter must preserve user-selected direct branching");
-  assert(skill.includes("Do not select Fast, Design-lite, a depth, an approach, or a method on the user's behalf."), "Brainstorm must not select depth for the user");
+  assert(skill.includes("Recommend one depth and explain why"), "Brainstorm must make a reasoned recommendation");
+  assert(skill.includes("combine the echo-back, findings, and A/B/C gate"), "Brainstorm must allow one confirmation for a clear request");
+  assert(skill.includes("wait for one explicit user selection"), "Brainstorm must not select depth for the user");
   assert(skill.indexOf("## A/B/C Gate") > skill.indexOf("## Fixed Output Contract"), "Brainstorm must present A/B/C after the fixed summary");
 }
 
@@ -276,7 +266,7 @@ function assertGrillEntryContract() {
     ["skills/devflow-core/references/core-methods.md", "counts as user-selected Brainstorm clarification"],
     ["skills/devflow-brainstorm/SKILL.md", "or when the user explicitly asks to stress-test"],
     ["skills/devflow-brainstorm/SKILL.md", "structured question tool"],
-    ["skills/devflow-brainstorm/SKILL.md", "immediately ask the next question"],
+    ["skills/devflow-brainstorm/SKILL.md", "For an explicit grill or stress-test, keep the separate echo-back confirmation"],
     ["commands/devflow-grill.toml", "Run DevFlow Grill"],
     ["commands/devflow.toml", "拷问我"]
   ]) {
@@ -330,9 +320,13 @@ for (const [rel, body] of [
   ["skills/devflow-plan/references/plan-methods.md", planMethods],
   ["skills/devflow-build/SKILL.md", buildSkill]
 ]) {
-  assert(body.includes("directly changed neighbor"), `${rel} must allow bounded anchor and neighbor reads`);
+  assert(body.includes("local plan adjustment"), `${rel} must carry the same bounded adjustment rule`);
   assert(body.includes("broad"), `${rel} must prohibit broad rediscovery`);
 }
+const buildMethods = read("skills/devflow-build/references/build-methods.md");
+assert(buildMethods.includes("approved touch set"), "Build adjustments must preserve the approved touch set");
+assert(buildMethods.includes("rerun the relevant verification"), "Build must verify its adjustment");
+assert(buildMethods.includes("Ruling:"), "Build must record its evidence-backed adjustment");
 
 for (const [rel, evidence] of [
   ["skills/devflow-brainstorm/SKILL.md", "only by the user-selected direct branch"],

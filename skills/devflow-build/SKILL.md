@@ -19,7 +19,7 @@ When no plan file exists, the approved design and Cut Decision form the Build Co
 
 Load `skills/devflow-build/references/build-methods.md` before implementation slices; it owns minimal-change, surface, baseline, and slice discipline.
 
-There is no broad pre-edit plan review. The executor reads the current task's `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing`, and may read the task's named anchors plus one directly changed neighbor to choose the smallest implementation. Build owns how inside the task boundary; it must not broadly rediscover the repository, redesign outside the task boundary, silently repair the plan, or expand scope. An anchor mismatch or verification failure must stop and return `BUILD_BLOCKED` with facts to `devflow-core`: mismatch, affected anchor, smallest replan decision.
+Start from the current task and its named anchors. Follow relevant callers, tests, and contracts as needed without broad repository rediscovery. Build owns implementation within the approved scope. Diagnose a stale anchor or a failed check and make an evidence-backed local plan adjustment under `build-methods.md` when it preserves the approved boundary. Record the decision and verify the result.
 
 Before editing each task, load applicable `External Skills` declarations and matching undeclared external skills via the host. Match the task even if the header is absent or `none`. Follow `build-methods.md` for results and scope-drift handling.
 
@@ -195,8 +195,8 @@ If any file has no goal link, remove that change.
 | "We'll verify everything at the end." | Verify slices when focused checks exist. |
 | "Docs changes do not need proof." | Docs/rules/skills need validation just like code. |
 | "The issue only mentions one caller." | Check sibling callers before choosing the fix location. |
-| "The plan is approved, so I just execute." | The plan fixes the boundary and proof; Build still chooses the smallest implementation inside that boundary. A real edit or verification failure returns `BUILD_BLOCKED` to Core. |
-| "I'll infer the missing step." | Guessing past a gap is forbidden; unclear instructions return `BUILD_BLOCKED` facts. |
+| "The plan is approved, so I just execute." | Investigate discrepancies and verify the smallest correction inside the approved boundary. |
+| "I'll infer the missing step." | Use source evidence for a local decision. Escalate when the missing decision changes the approved contract or cannot be resolved from evidence. |
 | "The code is self-explanatory." | That does not waive a comment required by the approved contract, project convention, or a non-obvious boundary. |
 | "Comments will get stale." | Keep a required comment accurate or remove a stale one; a stale explanation is not a reason to skip a needed decision record. |
 | "I'll add comments after it works." | Add required comments in the same slice so implementation and its stated constraints stay aligned. |
@@ -204,12 +204,12 @@ If any file has no goal link, remove that change.
 
 ## Stop Protocol
 
-🛑 STOP — stop executing immediately and return `BUILD_BLOCKED` with the blocking facts to `devflow-core` when:
+🛑 STOP — return `BUILD_BLOCKED` with facts to `devflow-core` when:
 
-- an edit cannot be applied or a verification fails (dead anchor, stale behavior, missing interface, unclear step)
+- the fix requires a change to the approved scope, touch set, acceptance, public contract, or protected surface
 - a dependency, tool, or applicable external skill is missing and the task depends on it, or its failure blocks the approved work
-- verification fails repeatedly for the same task
-- the plan has a critical gap that prevents starting or continuing
+- a new verification failure remains after a focused diagnosis and correction attempt, or the task cannot be verified to the agreed standard
+- a material decision cannot be resolved from available evidence
 
 Do not guess, do not force through blockers, and do not broaden scope to escape. Core decides whether to revise the plan, re-clarify with `devflow-brainstorm`, or enter `devflow-pua`.
 

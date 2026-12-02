@@ -32,6 +32,7 @@ graph TD
     PUA -->|"recovery facts"| CORE
     CORE -->|"recovery"| PUA
     EXT -.->|"load relevant expertise before design"| SPEC
+    EXT -.->|"inform feasibility and trade-offs"| BRAIN
     EXT -.->|"load before scope and reuse decisions"| CUT
     EXT -.->|"load before drafting tasks"| PLAN
     EXT -.->|"load declarations and new task matches"| BUILD
@@ -51,10 +52,11 @@ Proof FAIL/BLOCKED, and PUA recovery return facts to Core.
 
 ## Short Rules
 
-- Brainstorm preserves Semantic Echo-Back, clarification, and the fixed Confirmed request before it presents A/B/C.
+- Brainstorm may combine the echo-back, findings, and A/B/C approval for a clear ordinary request. Explicit grill and materially unsettled requests keep separate echo-back confirmation.
 - Users select A/B/C. Brainstorm never infers a depth.
 - Spec, Cut, Plan, and Build follow only the direct success edges shown above.
-- External Skills: Spec, Cut, Plan, and Build load matching skills before the relevant work. Plan carries Cut's declarations and new planning matches. Build checks for new matches even if the plan has no declaration. Results travel with the single Prove handoff. A loaded skill without a result is 已加载.
+- External Skills: Brainstorm, Spec, Cut, Plan, and Build load matching skills before the relevant work. Plan carries Cut's declarations and new planning matches. Build checks for new matches even if the plan has no declaration. Results travel with the single Prove handoff. A loaded skill without a result is 已加载.
+- Build records and verifies evidence-backed local plan adjustments inside the approved boundary. Material drift and failures that persist after focused correction return to Core.
 - Core decides every non-unique, blocked, failed, recovery, or changed-intent transition.
 - Any completion claim enters Prove. PASS enters Learn; FAIL or BLOCKED returns facts to Core.
 - Prove selects `narrow`, `standard`, or `full`; the simplify pass (`simplify-pass.md`) runs on standard/full code changes before their reviews, and applied simplifications make earlier evidence stale and require a re-run.

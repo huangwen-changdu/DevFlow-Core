@@ -93,7 +93,7 @@ For handoff, the plan header `External Skills` line is the carrier into Build an
 
 `Execution mode` is not part of Cut scope; it changes only whether the checker requires each task's `Interfaces` block. It is asked at approval and recorded so Build knows how to run tasks.
 
-Each task's `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing` form the execution basis（执行规范）handed to the executor. Build may read the current task's named anchors and a directly changed neighbor to choose the smallest implementation; it must not broadly rediscover the repository, redesign outside the task boundary, silently repair the plan, or expand the touch set. A real anchor mismatch or verification failure returns `BUILD_BLOCKED` facts to `devflow-core` instead of a guessed edit.
+Each task's `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing` form the execution basis（执行规范）. Build follows relevant evidence without broad repository rediscovery. It may record and verify a local plan adjustment under `build-methods.md` while preserving the approved boundary and proof standard. Material scope drift or a verification failure that persists after a focused correction returns to Core.
 
 ## Required Task Contract
 

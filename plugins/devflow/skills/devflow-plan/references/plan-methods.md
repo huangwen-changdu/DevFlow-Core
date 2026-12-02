@@ -96,9 +96,9 @@ Status values are `todo`, `doing`, and `done`. Build flips the row it is working
 
 ## Execution Handoff
 
-An executor — the main agent itself, one delegated subagent, or one fan-out subagent — receives the current task's six fields, plus the `Interfaces` block when the plan's execution mode is a subagent mode. It may read the task's named anchors and one directly changed neighbor to choose the smallest implementation; it must not broadly rediscover the repository, redesign outside the task boundary, silently repair the plan, or expand the touch set.
+An executor receives the current task's six fields and any `Interfaces` block. Start with the named anchors and follow relevant evidence without broad repository rediscovery. Follow the local plan adjustment rule in Build's `build-methods.md` when the evidence supports a correction within the approved boundary and proof standard.
 
-When an edit cannot be applied, a `Verify` fails, or a bounded read finds changed contract behavior, the executor returns the observed difference — affected file/anchor, actual behavior, blocked verification, and the smallest replan decision — as facts to `devflow-core`. It never guesses past a mismatch.
+Record the local decision and fresh verification in Progress. If evidence exposes scope or contract drift, or focused verification still fails, return the affected file or anchor, actual behavior, blocked verification, and smallest replan decision to `devflow-core`.
 
 The executor also receives any header `External Skills` declarations. It checks the current task for new matches even when the header is missing or says `none`. Each specialist's returned facts — result, not-applicable, or failure — belong to task Progress evidence and travel with the merged handoff into Prove. Loading without a result stays 已加载. Record a relevant skill that did not run as 未执行 or 受阻.
 

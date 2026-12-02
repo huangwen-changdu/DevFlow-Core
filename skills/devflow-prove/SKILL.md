@@ -103,7 +103,7 @@ Add `Coverage` when useful: `<B IDs → evidence; every baseline B mapped>` and 
 ```text
 Code Review Report:
 - Diff reviewed: [changed files/ranges]
-- Plan boundary: [approved Files rows and verdict]
+- Plan boundary: [approved Files rows and verdict; verify any Build ruling against the approved scope and proof standard]
 - Progress evidence: [Progress rows and recorded command/result]
 - Surface and decisions: [Build's `Callers:` result and each `Decisions:` entry traced into the diff, or none]
 - Comparable code: [nearest inspected file/symbol]

@@ -80,10 +80,11 @@ open -> designed -> planned -> built -> landed
 | 2026-11-26 | 让「计划稳、写码不稳」的四条机制落地：Build 先做 Change Surface Mapping（用真实搜索命令列直接调用方与镜像，并记录计划留空的决策点及理由）与 Baseline Delta（改前跑一次最窄检查、记退出码与失败集，改后同集复跑，只认增量）；Plan 写任务前先关闭执行器会静默替做的选择；Prove 复跑基线并输出 `Baseline:` 行，Code Review Report 增加 `Surface and decisions` 回溯 | 用户反馈 | C | - | landed | `node scripts/validate-devflow.js` EXIT 0（21 runtime files / 39 learning cards，含 `directly changed neighbor` / `broad` / `BUILD_BLOCKED` 既有锚点断言）；`node scripts/devflow-budget.js` PASS（build 15303 / plan 15291 / prove 12709，总 179927/280000）；`node scripts/capability-eval.js` 新增场景 `change-surface-baseline` PASS，全量 Judgment FAIL 的唯一 gap 是既有 `smallfix-gate`（Windows 下 `npm run smallfix:verify` 引号嵌套，clean HEAD `743cb49` 同样复现，非本次引入；本次改动前后失败集一致 1 gap → 1 gap）；三处技能副本与 `commands/devflow-prove.toml` 逐字节一致；**Rejected**：把 baseline 判定写进 agent 自评（改为同一条命令改前改后退出码与失败集对比） | 2026-11-26 |
 | 2026-11-27 | 项目同步流程补上“先检查再 merge、不强制覆盖”：AGENTS.md 本地章节与标记合并，无法映射的差异报冲突并保持原文件；settings.json 无条件 merge 保留自定义配置 | 用户请求 | C | - | landed | `npm run install:verify` PASS（新增 merge / conflict / dry-run 预览 / --force 下 settings 保留用例）；`npm run verify:all` 19 项 PASS；真实项目实跑 `ServerApi\KocTask` 报 `merged existing: AGENTS.md` 且 AOCI 章节保留，`KocWebApi` 3 条 permissions 保留；版本 0.10.1 | 2026-11-27 |
 | 2026-12-01 | 外部领域技能在 Spec、Cut、Plan、Build 按当前工作匹配即加载，已有计划无声明时 Build 仍会匹配 | 用户请求 | B | docs/plans/2026-12-01-external-domain-skill-loading.md | landed | `npm run verify:all`：test、learn、scenario、trigger、host、install、user、debt、review、spec、plan、index、audit、doctor、capability:verify、capability:eval、budget、docs、route、smallfix 均通过。Build 兜底规则缺失用例命中断言。六个用户目录同步检查通过 | 2026-12-01 |
+| 2026-12-02 | 让 AI 沿证据继续调查、在澄清时用领域技能给出技术建议、在获批范围内处理并验证局部执行偏差 | 用户请求 | C | - | landed | `npm run verify:all` 通过，含 trigger 27 场景、scenario 35 场景、host 8 适配、路由与双镜像校验。场景 1I 覆盖合并确认与审批边界，场景 2F 覆盖局部修正和 `BUILD_BLOCKED` 反例 | 2026-12-02 |
 
 ## 维护机制
 
-- **建档**：Brainstorm 输出 `Confirmed request`，或 Core 判为创造性工作（Design / Build 路由）时，立即在台账表最后一行之后、`## 维护机制` 之前写 `open` 行，表内不留空行；纯问答、纯查询、只读验证不建档。
+- **建档**：Brainstorm 在用户确认需求并选定深度后写 `open` 行。直接进入 Design-lite 或 Build 的创意改动，在范围确定后写入。追加到台账表末尾，表内不留空行。纯问答、纯查询、只读验证不建档。
 - **推进**：每个节点只把状态推进一格，不回退；「落地物」列只填 spec 或计划路径（没有写 `-`），路径必须真实存在；改了哪些文件写证据列。
 - **终态**：`landed` 与 `opt-out` 都必须填证据；`opt-out` 还必须写原因（谁在何时选择跳过哪类文档）。
 - **证据写逐项摘要**：写 `verify:all: test PASS / learn PASS / trigger PASS …`，不要只写"退出码 0"。汇总数字只能证明整体通过，逐项摘要才能回答"哪一项曾经拦下过问题"；连续三次全项 PASS 后，才值得追问某一项是否还在起作用。

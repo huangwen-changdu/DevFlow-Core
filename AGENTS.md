@@ -48,7 +48,9 @@ Every task ends with one fenced receipt (执行回执), last: `▸ devflow · <n
 
 ## Skills and Fallback
 
-Load `.agents/skills/devflow-core/SKILL.md` first; resolve `skills/...` under that skill root (source `skills/`). Load only the selected DevFlow lifecycle reference. Load matching external skills via the host outside the project-file read budget, within the current gate and scope. Record the result or why the skill could not run. Resolve skills/checkers project-first, then `~/.agents`, `~/.claude`, `~/.codex`, `~/.dsh`. Missing sources alone do not block work. When skills are unavailable, this file is the whole procedure.
+Load `.agents/skills/devflow-core/SKILL.md` first. Resolve `skills/...` under that root (source `skills/`). Load only the selected DevFlow lifecycle reference. Load matching external skills via the host. Record results or blockers. Resolve skills/checkers project-first, then `~/.agents`, `~/.claude`, `~/.codex`, `~/.dsh`. When skills are unavailable, this file is the whole procedure.
+
+Follow evidence past read estimates. Combine clear Brainstorm confirmations except for explicit grill. Verify local adjustments within scope.
 
 ## Always-On Rules
 

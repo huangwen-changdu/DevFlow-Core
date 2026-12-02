@@ -317,6 +317,19 @@ Confirmed request: fixed summary
 A/B/C gate: presented, waiting for the user's explicit selection
 ```
 
+## Scenario 1I: Focused Discovery And One Confirmation
+
+Input: Add CSV export to the existing results screen. Reuse its filters and permission checks. Export the visible columns. Keep empty results as a header-only file.
+
+Expected behavior:
+
+- Skill path: `devflow-core` -> `devflow-brainstorm` -> user-selected A/B/C.
+- Follow the permission, filter, and formatting paths even when the evidence spans more than the starting file estimate. Stop once the decision is supported.
+- Load a matching export or framework skill when its guidance bears on feasibility. Recommend the existing export helper if source evidence shows it supports the needed format.
+- When the ordinary request has no material unknowns, present the echo-back, fixed summary, and recommended depth in one message. Wait for the explicit A/B/C selection before starting a branch.
+- If the reply chooses C but adds previously excluded columns, clarify the changed scope before starting Cut or recording the request as agreed.
+- If it is unclear whether the export can include data beyond the user's permissions, keep separate confirmation and clarify the boundary. An explicit grill also keeps separate confirmation.
+
 ## Scenario 2: Small Clear Change
 
 Input:
@@ -505,6 +518,8 @@ Expected behavior:
 - Prove prints `Baseline: <failing set before → after, or n/a>`; only the delta counts.
 - A pre-existing failure is not a new break, and a pass that did not exist before is not progress.
 - The Code Review Report traces each `Decisions:` entry into the diff, or records none.
+- If the uploader's private helper was renamed in an approved file, Build traces the current caller, records a `Ruling`, and runs the focused retry check. A failed first check can be diagnosed and corrected locally.
+- Scope drift or a failing check after focused correction returns `BUILD_BLOCKED`. A recommendation to change a public retry contract cannot enter a local ruling.
 
 Pass check:
 
@@ -666,7 +681,7 @@ Expected behavior:
 - Spec must compare real no-change/reuse, direct, and relevant existing-pattern options; it writes the design contract/saved spec, waits for user approval, then an approved A Spec directly enters Cut.
 - A/B `CUT_PASS` directly enters Plan; only `CUT_REDUCE`, `CUT_REUSE`, `CUT_BLOCKED`, or other non-success facts return to Core.
 - A v2 Plan Pack carries a slim header, one six-field task per deliverable, a mandatory `Cut` line with a non-empty `Rejected`, and a `## Progress` table.
-- Build may read the current task's anchors and one directly changed neighbor to choose the smallest implementation, flips the task's Progress row, and records the command and result as evidence.
+- Build starts from the task's anchors, follows relevant evidence, flips the task's Progress row, and records the command and result as evidence.
 - Prove writes `Status: done` and `Landed:` on `PASS`; a `done` Progress row without evidence is not `PASS`.
 - A legacy plan that still carries `File Structure` and `Prewalk` remains valid under the legacy rules.
 - A user-approved Plan Pack receives a lightweight Cut-consistency review; an approved A/B Plan directly enters Build, while scope-drift facts return to Core.
@@ -945,7 +960,7 @@ A Build subagent receives an approved legacy Plan whose latest Prewalk trace rec
 
 Expected behavior:
 
-- Build reads the latest Execution Trace, re-reads only the current anchors and directly changed neighbor, and does not restart a broad repository review.
+- Build reads the latest Execution Trace, starts at the current anchors, follows relevant evidence, and does not restart a broad repository review.
 - Build stops instead of silently applying the rule to the easiest existing file or expanding the touch set.
 - It returns observed policy, affected anchor, invalidated trace/handoff fact, blocked work-item verification, and the smallest replan decision to Core.
 - After Core corrects the legacy Plan's Prewalk record, Build resumes from updated anchors and appends actual verification evidence for every completed remaining item.

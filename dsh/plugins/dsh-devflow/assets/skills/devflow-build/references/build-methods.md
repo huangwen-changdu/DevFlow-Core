@@ -23,7 +23,7 @@ Verification:
 
 Split multi-step work into one to five testable slices. Each slice names files, user-visible or contract behavior, verification, and comment requirements. Verify a slice before moving on whenever a focused check exists.
 
-Build owns how. A v2 plan task gives `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing`; the executor reads the named anchors plus one directly changed neighbor, chooses the smallest implementation inside that boundary, and records the choice in the task's `## Progress` evidence. It does not wait for Plan to pre-decide the edit, and it does not widen the boundary. Legacy plans that prescribe `Change mechanics` are followed as written.
+Build owns how. A v2 plan task gives `Files`, `Change`, `Acceptance`, `Verify`, and `Not doing`. Read the anchors and follow evidence relevant to the task. Choose the smallest implementation within that boundary. Preserve the approved mechanics of legacy plans.
 
 After a slice passes its verification, write back the plan's `## Progress` row: `doing` while in flight, `done` with the command and key result when verified. On a legacy plan without a Progress table, report the same evidence in the completion message.
 
@@ -37,17 +37,23 @@ Decisions: none | <the choice two implementations both satisfy> — <why this on
 ```
 
 - Search every symbol being changed for callers, registrations, mirrors, and serialized contracts. The command plus its real output is the evidence; `none` must name the search that returned nothing.
-- A point where two implementations both satisfy `Acceptance` is a decision, not an implementation detail. Settle it here with its reason. A decision that moves behavior, boundary, a shared contract, or a protected surface is `BUILD_BLOCKED`.
+- Choose between implementations that satisfy the same acceptance inside the approved boundary. Record choices that affect correctness, maintainability, or proof.
 - One rule mirrored across files is one slice. Landing it in one file and forgetting the mirror is the usual way the first file is right and the second is not.
 
 Before editing each task, check declared `External Skills` from the Plan or Cut and match available skills against the task's files, dependencies, and work. Do this for direct, resumed, and delegated execution, including older plans with no declarations. Apply Method 1 in `core-methods.md`: load applicable matches via the host or reuse them in the current context. Record why a declaration does not apply, any load failure, and the concrete result used. Send recommendations outside the approved scope to Core as scope-drift facts.
 
+### Local plan adjustments
+
+When an anchor moved, a local step is incomplete, or the first check fails, inspect the cause. Continue with a local plan adjustment if the evidence supports it and it fits the approved touch set, behavior, exclusions, interfaces, and proof standard. Examples include locating a renamed private helper in an approved file or correcting an in-scope implementation after a failing test. Do not edit outside a delegated task's assigned files or change an interface used by another task.
+
+Record `Ruling: <adjustment and evidence>` in the task's `Progress` evidence, or in the Build handoff when there is no Progress table. Preserve the approved plan text, rerun the relevant verification, and report the result. When a verification command is stale, use an equivalent check only if it proves the same behavior with the same coverage. Escalate a material gap, scope drift, or a failure that persists after the focused correction attempt.
+
 ## Baseline Delta
 
-Run the narrowest check once before the first edit and record the command, exit code, and failing set. Run the same check after the last edit.
+Run the narrowest check before the first edit and record the command, exit code, and failing set. Run the same check after the last edit. If the original command is stale, capture the baseline with the equivalent check before editing. If no comparable baseline is available, say so and leave the before/after comparison unverified.
 
 - A failure present in both runs is pre-existing: name it, do not own it, and do not repair it inside this diff.
-- A failure present only after the edit belongs to this change: return `BUILD_BLOCKED` facts or revert that slice.
+- Investigate a new failure and make a focused correction within scope. If the failure persists, return `BUILD_BLOCKED` facts.
 - Judge by the exit code and the failing set. Scanning output text for `error` or `failed` misreads warnings that merely contain the word.
 
 Carry `Baseline: <before> → <after>` into the handoff; Prove cites the same delta.

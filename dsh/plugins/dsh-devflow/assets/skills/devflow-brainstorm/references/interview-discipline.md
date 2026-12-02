@@ -13,12 +13,12 @@ User request
 -> read minimum relevant facts
 -> show what was read, what it implies, and what is still unknown
 -> Semantic Echo-Back (all fields, even when none)
--> wait for confirm or correction
+-> wait for confirm or correction if materially unsettled or explicitly grilled
 -> one question at a time, each with a recommended answer
 -> structured question tool on capable hosts (2-4 concrete options plus Other), text block otherwise
 -> one-to-two-sentence acknowledgement, then immediately ask the next question
 -> mandatory multi-angle exploration and problem-space recommendation
--> corrected echo-back when understanding changes
+-> corrected echo-back when understanding materially changes
 -> unresolved fill-ins and premise conflicts put to the user
 -> fixed Confirmed request summary
 -> user-selected A/B/C gate
@@ -29,7 +29,7 @@ User request
 
 ## Clarification Depth
 
-Core selects a depth hint when it sends the request. Depth governs **analysis breadth only**. It never skips the echo-back, the confirm gates, the question discipline, or the recommendation duty. Compact mode compresses analysis; it does not remove confirmation.
+Core selects a depth hint for analysis breadth. The echo-back and explicit depth approval remain required. Combine them with findings for an ordinary request without unresolved material uncertainty or a premise conflict. Use separate echo-back confirmation for explicit grill or unsettled requests.
 
 | Tier | Entry condition | Moves |
 |---|---|---|
@@ -37,7 +37,7 @@ Core selects a depth hint when it sends the request. Depth governs **analysis br
 | `standard` | Several relevant uncertainties or interacting impacts exist without full ambiguity. | Fitting angles with trade-offs and recommendation; every other duty unchanged. |
 | `deep` | Ambiguity, high impact, cross-module/external effects, irreversible/security/data-loss/permission/contract risk, or missing facts. | Full multi-angle checklist with per-angle report; directions with trade-offs; recommendation. |
 
-When no decision-impact gap remains, ask no clarification question. Always retain the echo-back, confirmation, fixed summary, and A/B/C gate.
+When no decision-impact gap remains, ask no clarification question. An explicit A/B/C choice in response to the combined message confirms its summary.
 
 ## Semantic Echo-Back
 
@@ -51,18 +51,17 @@ My understanding:
 - What I infer (tell me if wrong): <inference and its basis, or none>
 - What I do not know (you must fill): <unknown that changes the answer, or none>
 - NOT what you want: <likely misreading ruled out, or none>
-Is this right? (correct me / confirm)
 ```
 
 Rules:
 
-- It is its own message and ends with the confirm-or-correct question.
+- When required separately, it is its own message and ends with the confirm-or-correct question. In a combined message, ask only for the depth choice.
 - Include all fields, even when a field is `none`.
 - If multiple interpretations are plausible, present the alternatives in the echo-back; do not choose one.
 - Facts from code, configuration, tests, or documentation are stated rather than asked.
 - Business intent and user-visible boundaries are confirmed rather than inferred.
 - If the user corrects the understanding, apply the Understanding Revision Rule below.
-- Ask the confirm-or-correct question through the structured question tool when the host provides one (Correct / Mostly correct / Let me correct something + Other); the six fields stay visible in the message.
+- For a separate echo-back, use the structured question tool when available. Keep the fields visible in the message.
 
 ## Visible Reasoning
 
@@ -90,7 +89,7 @@ This section carries the evidence behind the request record. It is not a design 
 
 ## Multi-Angle Checklist
 
-Mandatory on every request (default `deep`). Walk every angle and report what each found, including "nothing found here" — an explicit negative finding is what makes the summary a reliable anti-hallucination basis:
+Use the angles relevant to the depth hint. For `deep`, walk every angle and state the result. At other depths, report findings that change the decision and any significant negative result that rules out a risk:
 
 | Angle | Ask yourself |
 |---|---|
@@ -122,11 +121,7 @@ Expected on every request, not only when asked:
 - recommending one direction with its rationale;
 - recording rejected directions and why they were dropped.
 
-Out of bounds — record the need in the summary and leave it to `devflow-spec`:
-
-- technical selection, architecture, structure, interface contracts, implementation steps.
-
-Boundary test: "what to do / why / what not to do / what could go wrong" stays; "how to implement" goes. In-bounds example: "方向 A 覆盖边界场景但流程更长，方向 B 简单但留下重发风险——推荐 A，因为漏洞主要出在重发。" Out-of-bounds example: "用 Redis 做缓存层，表加两个字段。"
+When technical feasibility, reuse, or risk affects the request, apply matching specialist findings and make a provisional recommendation. For example, an existing scheduler may cover retry needs, so the user can decide whether a different retry guarantee is required. Leave the design contract and implementation steps to the selected branch.
 
 Recommendations are disposable conversation material that helps the user decide what they want; they never commit the project to a design.
 
@@ -185,7 +180,7 @@ Treat these as a need to clarify rather than infer:
 
 ## Fixed Summary
 
-When no clarification blocker remains, output exactly this request record and stop:
+When no clarification blocker remains, present this request record with the A/B/C gate:
 
 ```text
 Confirmed request:
@@ -199,7 +194,7 @@ Confirmed request:
 - Edge/failure cases: <inputs, actors, or states that must be handled, or none>
 - Identified gaps/risks: <holes, risks, and blind spots surfaced during exploration, or none>
 - Directions considered: <directions discussed with trade-offs, including rejected ones, or none>
-- Recommended direction: <recommendation and rationale within the problem space, or none>
+- Recommended direction: <recommendation and rationale, or none>
 - Open questions: <none or unresolved blocker>
 - Status: clarified
 ```
@@ -208,7 +203,7 @@ This summary is the factual basis downstream skills — starting with `devflow-s
 
 ## A/B/C Gate
 
-After the fixed summary, present A, B, and C and wait for the user's explicit depth choice. Record the selected `Depth` with the branch input: A starts Spec and B/C start Cut. A missing or changed depth returns facts to Core.
+After the fixed summary, recommend a depth with a reason and present A, B, and C. Wait for the user's explicit choice. Record the selected `Depth` with the branch input: A starts Spec and B/C start Cut. A missing or changed depth returns facts to Core.
 
 ## Anti-Rationalization
 
@@ -222,20 +217,19 @@ After the fixed summary, present A, B, and C and wait for the user's explicit de
 | "The codebase answers user intent." | Code answers current facts, not desired behavior. |
 | "Clarification should pick the next skill." | The summary does not choose. Brainstorm presents A/B/C and starts only the user's selected branch. |
 | "A design or document belongs in the summary." | Record the request and exploration findings only. |
-| "The request looks simple, so the checklist can be skipped." | Simple-looking requests hide the most assumptions; report per-angle findings even when they are `none`. |
-| "The user wants speed, so skip a gate." | Compress wording, never gates. Speed comes from fewer real gaps, not skipped structure. |
+| "The request looks simple, so the checklist can be skipped." | Check the angles implied by the depth and report decision-relevant findings. |
+| "The user wants speed, so skip approval." | Combine confirmations only when allowed. Wait for the user's depth choice. |
 
 ## Verification
 
 - [ ] Semantic Echo-Back included all fields, with `none` where a field had no content.
 - [ ] Each load-bearing fact was shown with its source, and each inference was labelled as inference.
 - [ ] Unknowns were stated as fill-in requests, and unresolved premise conflicts were put to the user before the summary.
-- [ ] The echo-back was confirmed or corrected before further clarification.
+- [ ] The echo-back was confirmed separately when required, or with explicit depth selection.
 - [ ] Questions were one at a time, fact-backed, and each used the `Question / Recommended answer / Why now` shape.
-- [ ] The multi-angle checklist ran with per-angle findings, and those findings reached the summary.
-- [ ] Recommendations stayed inside the problem space.
+- [ ] Exploration fit the depth hint and material findings reached the summary.
+- [ ] Technical recommendations cite relevant evidence and stay provisional.
 - [ ] Changed understanding was re-echoed and confirmed before proceeding.
 - [ ] `Confirmed request` includes every fixed field, followed by an explicit A/B/C user gate.
 - [ ] The summary contains no design, route, handoff, documentation, recovery, or implementation instruction.
 - [ ] Structured question tool used for every question when the host provides one, with 2-4 concrete options and an Other field.
-- [ ] Each answer was acknowledged in one or two sentences before the next question.
