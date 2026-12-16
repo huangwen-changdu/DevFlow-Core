@@ -24,6 +24,7 @@ Apply these principles to every route:
 | Need | Runtime owner | Load when |
 |---|---|---|
 | Context, route choice, clarification, small-boundary, method lens, skill contract | this file | every `devflow-core` route |
+| Dispatched ticket fields, return triggers, delivery format | `skills/devflow-core/references/dispatched-work.md` | `Dispatched` entry only |
 | Reuse, root cause, native, overbuild, debt | `skills/devflow-cut/references/cut-methods.md` | user-selected A/B/C direct entry or Core exception selection |
 | Spec or Plan | `skills/devflow-spec/references/spec-plan-methods.md` | A direct Spec / A/B direct Plan or Core exception selection |
 | Build minimal change and implementation slices | `skills/devflow-build/references/build-methods.md` | C `CUT_PASS`, approved A/B Plan, or Core exception selection |
@@ -81,6 +82,17 @@ Unapproved edits never use Fast except through the Small-fix gate. A skip record
 Fast Small-fix: after diagnosis, an explicit fix/change request for existing behavior, a declared files/lines budget with actual within it, reversible, local, no protected surface, no new structure, and one-command proof. It skips Brainstorm, Cut, and Plan, proves at `narrow`, and creates no requirements row; any miss promotes to Design-lite or Build.
 
 Low-risk autonomy compresses clarification; it does not authorize implementation. Cut still checks reuse, native options, overbuild, diff, and scope, and Prove still requires fresh evidence and adversarial review.
+
+## Method 2B: Dispatched Entry
+
+A coordinator ticket (MOSS, Orca dispatcher, or supervising agent) that carries granted scope, exclusions, acceptance, evidence, decided/open facts, and a return path is the contract; the owner is not in the session. Skip Brainstorm, Spec, Plan approval, and the A/B/C gate instead of inventing them, and run Sense -> Cut -> (Plan only when several steps) -> Build -> Prove -> Record.
+
+- Cut, Prove, Record, and the proof tier rules are unchanged; Fast stays gated by the Small-fix conditions and `NARROW_OK`.
+- A read-only ticket is evidence-only; edits need explicit authorization.
+- Return missing or ambiguous authorization, decision-impact unknowns, un-granted protected surfaces, scope drift, `CUT_REDUCE`/`CUT_REUSE`/`CUT_BLOCKED`/`BUILD_BLOCKED`, and Proof FAIL/BLOCKED as facts, impact, options, and the decision needed to the dispatcher, never to the owner. Finish what the ticket determines while waiting.
+- Load `skills/devflow-core/references/dispatched-work.md` for ticket fields and the delivery format.
+
+A direct session (owner present) keeps Method 2A and every user STOP.
 
 ## Method 2A: Brainstorm Clarification
 

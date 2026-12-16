@@ -50,6 +50,7 @@ const requiredFiles = [
   "skills/devflow-core/SKILL.md",
   "skills/devflow-core/references/core-methods.md",
   "skills/devflow-core/references/depth-ledger.md",
+  "skills/devflow-core/references/dispatched-work.md",
   "skills/devflow-cut/references/cut-methods.md",
   "skills/devflow-audit/references/full-quality-audit.md",
   "skills/devflow-spec/references/spec-plan-methods.md",
@@ -316,6 +317,50 @@ assert(prove.includes("only when the change touches DevFlow runtime rules"), "Pr
 assert(proofMethods.includes("## Proof Context Selection"), "Proof methods must define context selection");
 assert(proofMethods.includes("Narrow context does not weaken diff review"), "Proof methods must retain proof safeguards");
 
+/**
+ * Guards the dispatched entry: a coordinator ticket is the contract, its missing authorization is
+ * returned instead of guessed, and every owner still runs Cut, Prove, and Record. A read-only
+ * ticket must stay evidence-only, and the open/stale push assertions above must not weaken.
+ */
+const dispatchedRef = read("skills/devflow-core/references/dispatched-work.md");
+for (const field of ["Task nature", "Granted scope", "Acceptance and evidence", "Decided and open facts", "Return path"]) {
+  assert(dispatchedRef.includes(field), `dispatched-work.md must require the ticket field ${field}`);
+}
+for (const marker of ["Return To The Dispatcher", "read-only", "CUT_REDUCE", "`BUILD_BLOCKED`", "Proof FAIL or BLOCKED", "Delivery Format"]) {
+  assert(dispatchedRef.includes(marker), `dispatched-work.md must publish the dispatcher contract marker ${marker}`);
+}
+assert(dispatchedRef.includes("Cut, Prove, and Record are never skipped"), "dispatched-work.md must keep Cut, Prove, and Record");
+assert(dispatchedRef.includes("Proof tier is unchanged"), "dispatched-work.md must not lower proof tiers");
+for (const [rel, evidence] of [
+  ["AGENTS.md", "`Dispatched` is a coordinator ticket"],
+  ["AGENTS.md", "returns facts and options to the dispatcher, not to the owner"],
+  ["AGENTS.md", "skills/devflow-core/references/dispatched-work.md"],
+  ["skills/devflow-core/SKILL.md", "### Dispatched Entry"],
+  ["skills/devflow-core/SKILL.md", "never the owner"],
+  ["skills/devflow-core/SKILL.md", "references/dispatched-work.md"],
+  ["skills/devflow-core/references/core-methods.md", "## Method 2B: Dispatched Entry"],
+  ["skills/devflow-core/references/core-methods.md", "never to the owner"],
+  ["skills/devflow-core/references/depth-ledger.md", "returns to the dispatcher"],
+  ["skills/devflow-core/references/depth-ledger.md", "enters Cut/Build directly"],
+  ["skills/devflow-cut/SKILL.md", "confirm with the dispatcher"],
+  ["skills/skill-call-diagram.md", "Dispatched ticket"],
+  ["commands/devflow.toml", "dispatched coordinator ticket"],
+  ["CLAUDE.md", "`Dispatched`"],
+  [".claude/commands/devflow-core.md", "`Dispatched`"],
+  [".github/copilot-instructions.md", "`Dispatched`"],
+  [".github/instructions/devflow.instructions.md", "`Dispatched`"],
+  [".github/prompts/devflow.prompt.md", "`Dispatched`"],
+  [".codebuddy/rules/devflow-core/RULE.mdc", "`Dispatched`"],
+  ["hooks/devflow-session-start.js", "dispatched coordinator ticket"],
+  ["dsh/agent-presets/devflow-2/agent.cordis.yml", "dispatched coordinator ticket"]
+]) {
+  assert(read(rel).includes(evidence), `Dispatched entry contract missing: ${rel} must include ${evidence}`);
+}
+assert(
+  read("AGENTS.md").includes("a passing Small-fix has no STOP"),
+  "AGENTS.md must keep the Small-fix no-STOP rule next to the dispatcher STOP routing"
+);
+
 const planSkill = read("skills/devflow-plan/SKILL.md");
 const planMethods = read("skills/devflow-plan/references/plan-methods.md");
 const buildSkill = read("skills/devflow-build/SKILL.md");
@@ -553,6 +598,7 @@ for (const installer of ["scripts/install-devflow.js", "scripts/install-devflow-
   const body = read(installer);
   for (const reference of [
     "skills/devflow-cut/references/cut-methods.md",
+    "skills/devflow-core/references/dispatched-work.md",
     "skills/devflow-audit/references/full-quality-audit.md",
     "skills/devflow-spec/references/spec-plan-methods.md",
     "skills/devflow-build/references/build-methods.md",

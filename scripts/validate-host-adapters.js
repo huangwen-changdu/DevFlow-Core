@@ -33,7 +33,8 @@ const hosts = [
       loadOrFallback: ["When skills are unavailable"],
       directSuccess: ["A/B/C", "direct success"],
       coreReturn: ["return facts to Core", "return Core"],
-      proof: ["devflow-prove", "Judgment: PASS / FAIL / BLOCKED"]
+      proof: ["devflow-prove", "Judgment: PASS / FAIL / BLOCKED"],
+      dispatched: ["`Dispatched`", "dispatched"]
     }
   },
   {
@@ -46,7 +47,8 @@ const hosts = [
       loadOrFallback: ["selected lifecycle reference"],
       directSuccess: ["A/B/C", "directly"],
       coreReturn: ["return to Core"],
-      proof: ["devflow-prove"]
+      proof: ["devflow-prove"],
+      dispatched: ["`Dispatched`", "dispatched"]
     }
   },
   {
@@ -59,7 +61,8 @@ const hosts = [
       loadOrFallback: ["AGENTS.md"],
       directSuccess: ["A/B/C", "directly"],
       coreReturn: ["return to Core"],
-      proof: ["devflow-prove"]
+      proof: ["devflow-prove"],
+      dispatched: ["`Dispatched`", "dispatched"]
     }
   },
   {
@@ -72,7 +75,8 @@ const hosts = [
       loadOrFallback: ["selected lifecycle reference"],
       directSuccess: ["A/B/C", "direct"],
       coreReturn: ["return Core"],
-      proof: ["Prove evidence"]
+      proof: ["Prove evidence"],
+      dispatched: ["`Dispatched`", "dispatched"]
     }
   },
   {
@@ -85,7 +89,8 @@ const hosts = [
       loadOrFallback: ["fallback"],
       directSuccess: ["A/B/C", "directly"],
       coreReturn: ["return to Core"],
-      proof: ["Prove"]
+      proof: ["Prove"],
+      dispatched: ["`Dispatched`", "dispatched"]
     }
   },
   {
@@ -98,7 +103,8 @@ const hosts = [
       loadOrFallback: ["host capability"],
       directSuccess: ["A/B/C", "direct"],
       coreReturn: ["return to Core"],
-      proof: ["Prove before completion"]
+      proof: ["Prove before completion"],
+      dispatched: ["`Dispatched`", "dispatched"]
     }
   },
   {
@@ -111,7 +117,8 @@ const hosts = [
       loadOrFallback: ["skill root"],
       directSuccess: ["A/B/C", "direct successes"],
       coreReturn: ["return to Core"],
-      proof: ["devflow-prove"]
+      proof: ["devflow-prove"],
+      dispatched: ["`Dispatched`", "dispatched"]
     }
   },
   {
@@ -124,7 +131,8 @@ const hosts = [
       loadOrFallback: ["Without skills"],
       directSuccess: ["A/B/C", "directly"],
       coreReturn: ["return Core"],
-      proof: ["Prove before completion"]
+      proof: ["Prove before completion"],
+      dispatched: ["`Dispatched`", "dispatched"]
     }
   }
 ];
@@ -169,3 +177,4 @@ console.log("Host Adapter Verification Report");
 console.log(`Adapters checked: ${hosts.length}`);
 console.log("Capabilities: route, brainstorm, owner, load-or-fallback, proof");
 console.log("Judgment: PASS");
+      proof: ["devflow-prove"]
