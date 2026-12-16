@@ -27,14 +27,19 @@ const returnEdges = [
 
 // 路由边权威文本只存在于 core SKILL.md 的 Core Flow Map；core-methods.md 不含边文本，故不在此列。
 // README 是用户文档，用描述性语言（无 CUT_REDUCE 等 token），只要求成功边、CUT_PASS 与 scope drift 防漂移。
+// Dispatched 委托入口只出现在 AGENTS.md、core SKILL.md 与调用图；README 尚未覆盖，保持其原有断言集。
+const dispatchedEdge = {
+  name: "Dispatched success",
+  pattern: /Sense\s*->\s*Cut\s*->\s*\(Plan only if several steps\)\s*->\s*Build\s*->\s*Prove\s*->\s*Record/
+};
 const routeSurfaces = [
   {
     rel: "AGENTS.md",
-    edges: [fastEdge, skipEdge, ...successEdges, ...returnEdges]
+    edges: [dispatchedEdge, fastEdge, skipEdge, ...successEdges, ...returnEdges]
   },
   {
     rel: "skills/devflow-core/SKILL.md",
-    edges: [fastEdge, skipEdge, ...successEdges, ...returnEdges]
+    edges: [dispatchedEdge, fastEdge, skipEdge, ...successEdges, ...returnEdges]
   },
   {
     rel: "README.md",
@@ -42,7 +47,7 @@ const routeSurfaces = [
   },
   {
     rel: "skills/skill-call-diagram.md",
-    edges: [fastEdge, skipEdge, ...successEdges, ...returnEdges]
+    edges: [dispatchedEdge, fastEdge, skipEdge, ...successEdges, ...returnEdges]
   }
 ];
 

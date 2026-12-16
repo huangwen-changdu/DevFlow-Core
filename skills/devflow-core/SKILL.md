@@ -15,6 +15,7 @@ Emit the full block when the route is disputed, the task is Design or Build, or 
 Skill Activation: devflow-core
 Trigger: <user words or task shape>
 Route: Problem / Fast / Design-lite / Design / Build / Recovery
+Entry: Direct / Dispatched
 Route basis: <why this route; a skipped Brainstorm, gate, or competing route names its reason>
 Brainstorm required: yes/no
 Depth hint: skip / compact / standard / deep / none
@@ -24,7 +25,7 @@ Next skill: <skill name or none>
 Status: none | ▸ devflow · <node> → <next> · awaiting approval
 ```
 
-A status line never stands alone: while a DevFlow lifecycle node is active, merge it into the same fenced receipt block at the end of the message, as `▸ devflow · <node> → <next> · awaiting approval`, and only when the user must decide. It reflects the current node without reloading the owner skill. Keep progress visible in the persistent UI: maintain a `todo_write` list with one item per active work unit (lifecycle node, background job, or subagent), marking it `completed` the moment it settles, and use `create_goal` for the session's long-running objective.
+A status line never stands alone: while a DevFlow lifecycle node is active, merge it into the same fenced receipt block at the end of the message, as `▸ devflow · <node> → <next> · awaiting approval`, and only when the user must decide. Keep progress visible: maintain a `todo_write` list with one item per active work unit (lifecycle node, background job, or subagent), marking it `completed` the moment it settles, and use `create_goal` for the session's long-running objective.
 
 ## Delivery Surfaces
 
@@ -32,13 +33,13 @@ Final artifacts and their wrappers — titles, filenames, body text, comments, t
 
 For each surface, decide whether a session-less reader needs the information: keep an exclusion only when omission would make the artifact inaccurate, unsafe, misleading, or incompatible, or when this surface must explain a real change from the committed or user-approved baseline. Regenerate high-salience names, titles, and openings from the positive target instead of editing rejected wording, and never write an absent option as a labeled absence. Keep real baseline changes, executed external actions, required technical names, diagnostics, tests, and pre-existing user changes.
 
-Before completion, reread every user-visible surface and wrapper, including filenames, metadata, and hook rewrites, and recheck after any content change. Keep unrelated changes out of this task's commit, PR, or handoff; keep comparisons, quotations, audits, or migration notes only when the user asked or the surface requires them, and do not add cleanup or no-residue claims.
+Before completion, reread every user-visible surface and wrapper, including filenames, metadata, and hook rewrites, and recheck after any content change. Keep unrelated changes out of this task's commit, PR, or handoff; keep comparisons, quotations, audits, or migration notes only when the user asked or the surface requires them.
 
 ## Context Map
 
 Read `skills/devflow-core/references/core-methods.md` before route selection. It supplies Method 0, shared route rules, and the owner map. Do not load all lifecycle references by default.
 
-Use Method 1 to guide discovery. Follow relevant evidence until you can decide or identify a material unknown. For longer investigations, share why the search widened when it matters to the user.
+Use Method 1 to guide discovery. Follow relevant evidence until you can decide or identify a material unknown.
 
 Read the narrowest relevant project facts and match `docs/features/INDEX.md` and `docs/plans/INDEX.md`. Open only the matched entry. Filter indexes over 40 rows with `node scripts/devflow-plan.js --index --query 关键词`. Recall matching learning and project knowledge. Discover and load external skills when their triggers match the current work, following Method 1. The selected-owner reference limit applies only to DevFlow lifecycle references.
 
@@ -66,6 +67,10 @@ Unknowns: <none or specific unknown>
 
 Apply this precedence before choosing a route: explicit independent review -> investigation or pure inquiry -> approved scope -> risk gate -> lifecycle owner. For an explicit independent review, pick one owner from the Review Selector in `skill-guide.md`; a bare review asks one selector question and does not load `devflow-adversarial` and `devflow-find-fault` together by default. Do not route from keywords alone.
 Investigation-only reports remain a Problem exception and do not enter Brainstorm.
+
+### Dispatched Entry
+
+A coordinator ticket (MOSS/Orca dispatcher) with granted scope, exclusions, acceptance, and evidence is the contract: record `Entry: Dispatched`, skip Brainstorm, Spec, Plan approval, and A/B/C, and run Sense -> Cut -> (Plan only if several steps) -> Build -> Prove -> Record with proof tiers and the Fast gate unchanged. Missing authorization, decision-impact unknowns, un-granted protected surfaces, scope drift, blocked Cut/Build, and Proof FAIL/BLOCKED return facts plus options to the dispatcher, never the owner. Load `references/dispatched-work.md`; a read-only ticket never edits. A session facing the owner stays `Entry: Direct` with every STOP below.
 
 Brainstorm is required when any material risk or decision-impact uncertainty exists. A request may bypass Brainstorm only when all of these are true: clear goal, existing local behavior, one plausible path, local impact, reversible change, no security/data-loss/permission/contract risk, and quick proof. Any unknown or failed factor keeps Brainstorm. Skipping Brainstorm compresses analysis only; it never skips Cut or Prove. Unapproved edits never use Fast except through the Small-fix gate.
 
@@ -113,7 +118,7 @@ Small-fix estimate exceeded, protected surface, or verification failure -> promo
 - Small-fix returns promotion facts to Core when its estimate, protected surface, or verification fails, or when `devflow-smallfix.js` returns `PROMOTE`; Core selects Design-lite or Build.
 - Prove returns PASS, FAIL, or BLOCKED for the selected tier and invokes Learn after a standard or full PASS; narrow records a one-line closure.
 
-Core selects only after a returned non-unique artifact. 🔴 CHECKPOINT — `CUT_REDUCE` and `CUT_REUSE` stop for user confirmation. Independent `devflow-adversarial` and `devflow-find-fault` review current material only and do not enter lifecycle routing.
+Core selects only after a returned non-unique artifact. 🔴 CHECKPOINT — `CUT_REDUCE` and `CUT_REUSE` stop for user confirmation — or to the dispatcher under `Dispatched`. Independent `devflow-adversarial` and `devflow-find-fault` review current material only and do not enter lifecycle routing.
 
 ## Capability Dispatch
 

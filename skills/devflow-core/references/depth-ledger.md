@@ -32,6 +32,7 @@ Depth ledger:
 - Irreversibility 2 or security/data/permission/contract risk -> `full`.
 - An open decision-impact unknown blocks `narrow` and `Build` until resolved or promoted.
 - New behavior always goes through Brainstorm; low depth compresses clarification, it does not skip it.
+- A `Dispatched` ticket that already carries the owner-approved scope enters Cut/Build directly; an open decision-impact unknown still blocks and returns to the dispatcher.
 - Stop when no decision-impact unknown remains; do not maximize a score.
 - File and line counts are a scope warning, not the depth.
 

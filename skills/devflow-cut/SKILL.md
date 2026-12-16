@@ -13,6 +13,8 @@ Cut unnecessary work before writing it.
 
 Receives a Core-selected approved design, an approved A-branch Spec, or a Core-selected Design-lite contract after the risk gate skipped Brainstorm. A Design-lite skip records Depth C and `CUT_PASS` enters Build. User-selected A/B still enter Plan. Cut decides the smallest implementation boundary before any construction plan; do not use a future plan as evidence for these gates.
 
+Under `Dispatched` the ticket's granted scope and exclusions are the Cut boundary, and `CUT_REDUCE` / `CUT_REUSE` confirm with the dispatcher instead of the session user; direct-session STOP semantics are unchanged.
+
 Before applying the Minimal Solution Ladder or Required Gates, load `skills/devflow-cut/references/cut-methods.md`. That reference owns the detailed reuse, root-cause, native, overbuild, and debt rules.
 
 Before deciding scope or reuse, load matching external skills via the host following Method 1 in `core-methods.md`. Consider findings from Spec and new matches from the touched flow. Carry the declarations and relevant return facts in `External Skills`.
@@ -185,7 +187,7 @@ Cut: 做 <what is included> | 不做 <what is excluded> | 复用 <reused capabil
 
 `Rejected` is what separates a real Cut from a rubber stamp. A Cut that removes nothing writes `Rejected: none` and names the evidence that ruled each candidate out; a Cut that removes something names it. Without this line, a plan can pass every gate while quietly carrying avoidable work.
 
-When `CUT_REDUCE` or `CUT_REUSE` occurs, **STOP — present the reduction or reuse finding to the user**. Explain what was cut, what existing capability replaces it, and why the smaller option is sufficient. After confirmation, return the confirmed result to `devflow-core`.
+When `CUT_REDUCE` or `CUT_REUSE` occurs, **STOP — present the reduction or reuse finding to the user**, or to the dispatcher under `Dispatched`. Explain what was cut, what existing capability replaces it, and why the smaller option is sufficient. After confirmation, return the confirmed result to `devflow-core`.
 
 When `CUT_BLOCKED` occurs, return the blocking facts to `devflow-core`. Core decides whether it must restart `devflow-brainstorm` to re-explore the goal and constraints.
 
