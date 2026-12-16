@@ -278,6 +278,27 @@ const crlfOutput = runInstaller([crlfTarget, "--write", "--force"]);
 assert(crlfOutput.includes("skipped existing: AGENTS.md"), "A CRLF-only AGENTS difference must not be a conflict");
 assert(fs.readFileSync(path.join(crlfTarget, "AGENTS.md"), "utf8").includes("\r\n"), "CRLF-only AGENTS must stay untouched");
 
+// A pristine copy of the previous contract must upgrade, not conflict.
+const upgradeTarget = makeTarget("agents-upgrade");
+const sourceAgents = fs.readFileSync(path.join(root, "AGENTS.md"), "utf8");
+const oldAgents = sourceAgents
+  .split(/\r?\n/)
+  .filter((line) => !line.startsWith("Follow evidence past read estimates."))
+  .join("\r\n");
+fs.writeFileSync(path.join(upgradeTarget, "AGENTS.md"), oldAgents, "utf8");
+fs.writeFileSync(
+  path.join(upgradeTarget, ".devflow-manifest.json"),
+  `${JSON.stringify({ version: "0.10.0", files: { "AGENTS.md": createHash("sha256").update(oldAgents.replace(/\r\n/g, "\n")).digest("hex") } }, null, 2)}\n`,
+  "utf8"
+);
+assert(runInstaller([upgradeTarget, "--force"]).includes("would update: AGENTS.md"), "Dry-run must preview a manifest-verified AGENTS upgrade");
+const upgradeOutput = runInstaller([upgradeTarget, "--write", "--force"]);
+assert(upgradeOutput.includes("updated: AGENTS.md"), "A pristine previous AGENTS copy must upgrade");
+const upgradedAgents = fs.readFileSync(path.join(upgradeTarget, "AGENTS.md"), "utf8");
+assert(upgradedAgents.includes("Follow evidence past read estimates."), "Upgraded AGENTS must contain the new contract line");
+assert(upgradedAgents.includes("\r\n"), "Upgraded AGENTS must keep the target line endings");
+assert(runInstaller([upgradeTarget, "--write", "--force"]).includes("skipped existing: AGENTS.md"), "Upgraded AGENTS must be stable on re-sync");
+
 const settingsTarget = makeTarget("settings");
 fs.mkdirSync(path.join(settingsTarget, ".claude"), { recursive: true });
 fs.writeFileSync(

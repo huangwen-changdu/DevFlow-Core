@@ -158,7 +158,7 @@ function usage() {
   console.log("Usage: npm run install:target -- <target-project> [--write] [--force] [--check] [--migrate]");
   console.log("Default mode is dry-run. Add --write to copy files.");
   console.log("Existing files are skipped unless --force is passed.");
-  console.log("AGENTS.md is checked first: local H2 sections are kept in a merge; an unmappable difference is a conflict, never overwritten.");
+  console.log("AGENTS.md is checked first: a pristine previous copy upgrades, local headings are merged, and an unmappable difference is a conflict that is never overwritten.");
   console.log(".claude/settings.json is always merged, even with --force, so custom keys survive.");
   console.log("Skills install to .agents/skills/; --check also reports stale legacy skills/ files.");
   console.log("Add --migrate to install missing files and remove legacy skills/ copies that match this package byte-for-byte.");
@@ -216,6 +216,11 @@ function mergeClaudeSettings(target) {
   return "merged existing";
 }
 
+/** Keeps the target's line-ending style so an upgrade does not rewrite every line. */
+function keepEol(body, current) {
+  return current.includes("\r\n") ? body.replace(/\n/g, "\r\n") : body;
+}
+
 /** Splits a Markdown body into H2-H6 blocks; each block ends at the next heading of the same or higher level. */
 function headingSections(body) {
   const lines = body.split(/\r?\n/);
@@ -244,22 +249,29 @@ function headingSections(body) {
  * Checks an existing AGENTS.md before any write: identical is a no-op, local H2 sections are
  * preserved in a merge, and any other difference is a conflict that is never overwritten by --force.
  */
-function planAgents(target, source) {
-  if (!fs.existsSync(target)) return { action: "create", body: fs.readFileSync(source, "utf8") };
+function planAgents(target, source, previousManifest) {
+  const nextBody = fs.readFileSync(source, "utf8");
+  if (!fs.existsSync(target)) return { action: "create", body: nextBody };
   const current = fs.readFileSync(target, "utf8");
-  const next = fs.readFileSync(source, "utf8");
   const normalize = (text) => text.replace(/\r\n/g, "\n");
-  if (normalize(current) === normalize(next)) return { action: "ok existing", body: null };
-  const sourceTitles = new Set(headingSections(next).map((section) => section.title));
+  if (normalize(current) === normalize(nextBody)) return { action: "ok existing", body: null };
+  // A byte-identical copy of the previous upstream contract has no local edits: upgrading it is safe.
+  // Without this, every clean install would be a conflict on the next release.
+  const previousHash = previousManifest?.files?.[agentsRel];
+  if (previousHash && createHash("sha256").update(normalize(current)).digest("hex") === previousHash) {
+    return { action: "updated", body: keepEol(nextBody, current) };
+  }
+  const sourceTitles = new Set(headingSections(nextBody).map((section) => section.title));
   const candidates = headingSections(current).filter((section) => !sourceTitles.has(section.title));
   const local = candidates
     .filter((section) => !candidates.some((other) => other !== section && other.start < section.start && other.end >= section.end))
     .map((section) => section.lines.join("\n").trimEnd());
   if (local.length === 0) return { action: "conflict", body: null };
-  return { action: "merged existing", body: `${next.trimEnd()}\n\n${local.join("\n\n")}\n` };
+  const merged = `${nextBody.trimEnd()}\n\n${local.join("\n\n")}\n`;
+  return { action: "merged existing", body: keepEol(merged, current) };
 }
 
-function copyFile(rel, targetRoot) {
+function copyFile(rel, targetRoot, previousManifest) {
   const dest = destRel(rel);
   const source = path.join(root, rel);
   const target = path.join(targetRoot, dest);
@@ -271,14 +283,21 @@ function copyFile(rel, targetRoot) {
   const exists = fs.existsSync(target);
   const isSettings = rel === claudeSettingsRel;
   const isAgents = rel === agentsRel;
-  const agentsPlan = isAgents && exists ? planAgents(target, source) : null;
+  const agentsPlan = isAgents && exists ? planAgents(target, source, previousManifest) : null;
 
   if (!write) {
     if (isSettings && exists) {
       return { rel: dest, action: "would merge" };
     }
     if (agentsPlan) {
-      const action = agentsPlan.action === "conflict" ? force ? "would conflict" : "would skip" : agentsPlan.action === "ok existing" ? "would skip" : "would merge";
+      const action =
+        agentsPlan.action === "conflict"
+          ? force ? "would conflict" : "would skip"
+          : agentsPlan.action === "ok existing"
+            ? "would skip"
+            : agentsPlan.action === "updated"
+              ? "would update"
+              : "would merge";
       return { rel: dest, action };
     }
     if (exists && force) {
@@ -405,7 +424,7 @@ if (check) {
 }
 
 const previousManifest = readManifest(targetRoot);
-const results = runtimeEntries.map((rel) => copyFile(rel, targetRoot));
+const results = runtimeEntries.map((rel) => copyFile(rel, targetRoot, previousManifest));
 
 // 安装 manifest：仅 write 模式写入，记录上游版本与目标路径哈希供后续 --check 使用。
 if (write) {
