@@ -46,18 +46,10 @@ If no decision-impact gap remains, ask no clarification question. For an ordinar
 
 ## Clarification Process
 
-1. **Read facts first.** Follow evidence relevant to the request. Before evaluating technical constraints or options, load matching external skills via the host and use their findings under Method 1 in `core-methods.md`.
-2. **Semantic Echo-Back.** Show the current understanding. Include all fields below. End with a confirm-or-correct question when a separate confirmation is needed.
+1. **Read facts first.** For a restatement-only request reply and wait before tools. Otherwise follow evidence relevant to the request. Before evaluating technical constraints or options, load matching external skills via the host and use their findings under Method 1 in `core-methods.md`.
+2. **Semantic Echo-Back.** Use Core's plain-language restatement once. In your own words give the user's goal, observable success and likeliest misunderstanding. Use short sentences in their language. Avoid tool names, plans and empty fields.
 
-   ```text
-   My understanding:
-   - Problem to solve: <one sentence in the user's language>
-   - What I read: <path:line or command → what it showed, or none>
-   - Where your terms or facts seem off: <your wording or premise vs. project facts, or none>
-   - What I infer (tell me if wrong): <inference and its basis, or none>
-   - What I do not know (you must fill): <unknown that changes the answer, or none>
-   - NOT what you want: <likely misreading ruled out, or none>
-   ```
+   Add only relevant evidence in natural language. Cover What I read (source and finding), Where your terms or facts seem off (conflicts), What I infer (assumption and basis) and What I do not know (a decision the user must fill).
 
    For a separate confirmation, ask "Is this right?" Raise premise conflicts with the evidence. In a combined message, use the depth choice as the single question.
 
@@ -109,7 +101,7 @@ A correction that changes nothing above gets a one-line acknowledgement, but it 
 - Match the user's language and terminology. Name a new technical term only when precision needs it.
 - Name the specific ambiguity in the echo-back or next question: vague quantifiers, implicit scope, pronouns, missing actors, constraints, context, and boundaries.
 - A request already clear after the echo-back needs no extra questions; exploration still runs and its findings still reach the summary.
-- Required formats (echo-back fields, question block, fixed summary) are mandatory. Wording inside them may be natural and conversational; the structures may not be skipped or abbreviated.
+- Keep all three echo-back points in ordinary prose. Preserve the question block and fixed summary.
 
 ## Fixed Output Contract
 
@@ -176,7 +168,7 @@ Record `Depth: A`, `Depth: B`, or `Depth: C` with the selected branch input. Do 
 
 Before leaving this skill, confirm:
 
-- [ ] Facts were read and shown with their source, or recorded as unknown; the first message echoed all fields, any premise conflict, and every fill-in.
+- [ ] Facts were read and shown with their source, or recorded as unknown; the echo covered all three points, any premise conflict and every material unknown.
 - [ ] The echo-back was confirmed separately when required, or together with explicit depth selection.
 - [ ] Each additional question resolved one real gap and used the `Question / Recommended answer / Why now` block.
 - [ ] Exploration fit the depth hint and material findings reached the summary.

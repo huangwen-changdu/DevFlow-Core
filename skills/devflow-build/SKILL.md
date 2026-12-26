@@ -169,7 +169,7 @@ If a specified or triggered comment is missing, add it before proceeding to Diff
 ## Testing Rule
 
 - Behavior-changing code: prefer a focused test or reproducible scenario.
-- Bug fix: prove the original symptom or add a regression check when feasible.
+- Bug fix: keep one named automated regression per defect in the normal test suite. Add or strengthen a case using the failing input. Run it against the broken behavior first and confirm the failure matches the symptom. Fix, rerun the same case and retain both results for Prove. If already fixed, use an isolated failing fixture or pre-fix copy. Never undo user changes. Missing proof blocks completion.
 - Docs/rules/skills: validate required wording, frontmatter, links/paths, and scenarios.
 - Static text-only changes can use search-based verification.
 

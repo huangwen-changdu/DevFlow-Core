@@ -2,9 +2,9 @@
 
 ## Current State
 
-- Current Version: v67
+- Current Version: v72
 - Status: active
-- Last Change: depth-ledger-fixes-and-features
+- Last Change: plain-language restatement and automated regressions
 - Product Area: runtime flow, plan contract, capability index, validation, learning loop
 
 ## Feature Background
@@ -22,6 +22,7 @@ This ledger records the runtime's design decisions. [Core Method 1](../../skills
 ### Currently Supported
 
 - Prompt-sized `AGENTS.md` with route and trigger words.
+- Before a new Direct change, restate the problem, observable success and most likely misunderstanding once in plain language. Clear work keeps its existing approval rules. A restatement-only request stops before tools.
 - Codex and Claude Code `SessionStart` hook artifacts for project-level activation reminders, plus Claude plugin-style activation.
 - Claude Code `/devflow-core` command under `.claude/commands/` that explicitly bridges requirements, UI/page ambiguity, prompt distinction issues, and server-backed implementation requests to `devflow-brainstorm`.
 - `devflow-core` route selection for Fast, Problem, Design-lite, Design, Build, and Recovery.
@@ -48,7 +49,7 @@ This ledger records the runtime's design decisions. [Core Method 1](../../skills
 - Progressive knowledge recall at Sense: probe existing `.copilot/LEARNING_INDEX.md` and `docs/project-knowledge/`, load learning cards only after index trigger/scope matching, then use `AI-START-HERE.md` or `index.md` plus `registry.json` to select only relevant business knowledge documents. Missing recall sources are non-blocking and never create storage.
 - Each active stage loads matching external skills through the host before the relevant decision or action. Brainstorm uses findings on feasibility and risk. Build also checks tasks from plans with no skill declarations. The current stage retains approval and scope authority.
 - `devflow-learn` lazily creates `.copilot/` records only for reusable execution lessons; `devflow-project-knowledge` is shipped in plugin and both installer runtimes and lazily maintains `docs/project-knowledge/` only after explicit user confirmation of a code-backed business candidate.
-- `node scripts/devflow-docs.js --hotfix --symptom ... --cause ... --files ... --verify ...` appends one formatted defect-fix row and creates the standard header when the ledger is missing.
+- `node scripts/devflow-docs.js --hotfix --symptom ... --cause ... --files ... --test "file#case" --verify ...` records a named automated regression and rerun command for each new fix and creates the standard header when the ledger is missing.
 - `docs/rule-health.md` records each standing rule or check with its last real interception and a quarterly `keep`/`downgrade`/`remove` decision; a rule with no case for 90 days is downgraded or removed.
 - `DEVFLOW_OBSERVE=1` writes JSONL start and completion events (`route`, `tier`, `stops`, `duration_ms`) to `.devflow-observe.log`; the hook accepts `--observe` for the completion event.
 - `npm run scenario:coverage` for architecture-layer visibility across self-test scenarios.
@@ -71,6 +72,7 @@ This ledger records the runtime's design decisions. [Core Method 1](../../skills
 
 | Version | Change | Type | Date | Status | Summary |
 |---|---|---|---|---|---|
+| v72 | Plain-language restatement and automated regressions | workflow | 2026-12-26 | active | Restate new Direct requests before editing. Keep one named automated regression per defect at every proof tier. Map past fixes to cases on request. The hotfix recorder requires the project-relative test file and case name with the command. |
 | v71 | pristine-agents-upgrade | distribution safety | 2026-12-02 | active | The AGENTS merge guard treated any difference without local headings as a conflict, so a clean install from the previous release could never take the new contract: `--force` failed and the project stayed on the old AGENTS.md. `planAgents` now hashes the target with CRLF normalised and compares it to the previous manifest's `AGENTS.md` hash; a match means no local edits, so the file upgrades to the new contract while keeping the target's line endings. Local-heading merges and conflict refusal are unchanged. `install:verify` adds a dry-run preview, upgrade, line-ending preservation, and re-sync stability case; verified on all 7 projects (4 upgraded, 3 merged local sections). Version moves to 0.10.2. |
 | v70 | agents-install-merge-guard | distribution safety | 2026-11-27 | active | Project sync had no machine-enforced check/merge for `AGENTS.md`: `--force` copied source bytes over any target file, and `.claude/settings.json` merged only without `--force`, so local H2 sections and custom `permissions` were lost unless the operator backed them up by hand. The target installer now checks an existing `AGENTS.md` before writing: identical is a no-op, local headings (H2-H6) together with their preceding `<!-- -->` markers are merged into the new contract, and any other difference is a conflict that fails the install with the file untouched, even under `--force`. Settings are always merged, including `--force`; a malformed settings file raises an explicit error instead of being overwritten. `install:verify` covers merge, conflict, dry-run preview, and settings preservation under force; verified on real projects with AOCI sections and custom permissions. Package version moves to 0.10.1. |
 | v69 | shipped-skill-layout-checker | distribution tooling | 2026-11-20 | active | Other users could not verify or repair the `.agents/skills/` layout inside their own project: `install:target --check` and `doctor --project` both depend on the DevFlow-Core package, and the target runtime shipped no layout checker. `scripts/devflow-skills.js` now ships in the project runtime. It derives expected files from `.devflow-manifest.json` (falling back to a scan of `.agents/skills`), reports missing files, the AGENTS skill root, and legacy `skills/` copies, and in `--migrate` removes a legacy copy only when bytes match the installed file, the recorded manifest hash matches (line endings normalised), or `--force` is explicit. It refuses while `devflow-core` is missing or the installed tree is incomplete, prunes only empty shipped directories, never touches project-owned skills, emits `--json`, and carries a `--self-test` that the doctor self-test runs. Package version moves to 0.10.0 so existing targets pick up the new runtime file on their next sync. |

@@ -5,11 +5,13 @@ description: "Use when starting development work, routing Problem, Fast, Design-
 
 # DevFlow Core
 
-Route work through the smallest reliable lifecycle. Core owns next-step selection only when an artifact has no unique successor; skills directly execute the A/B/C success edges defined below.
+Core routes non-unique returns. Skills follow the A/B/C success edges directly.
+
+Before a new Direct change use the plain-language restatement in `core-methods.md` once, including Small-fix and approved work. For bugs apply its automated regressions rule.
 
 ## Activation Evidence
 
-Emit the full block when the route is disputed, the task is Design or Build, or the user asks; otherwise emit one line: `Route: <route> · proof tier: <tier>`.
+For disputed routes, Design, Build or on request emit the block. Otherwise use one line: `Route: <route> · proof tier: <tier>`.
 
 ```text
 Skill Activation: devflow-core
@@ -74,9 +76,9 @@ A coordinator ticket (MOSS/Orca dispatcher) with granted scope, exclusions, acce
 
 Brainstorm is required when any material risk or decision-impact uncertainty exists. A request may bypass Brainstorm only when all of these are true: clear goal, existing local behavior, one plausible path, local impact, reversible change, no security/data-loss/permission/contract risk, and quick proof. Any unknown or failed factor keeps Brainstorm. Skipping Brainstorm compresses analysis only; it never skips Cut or Prove. Unapproved edits never use Fast except through the Small-fix gate.
 
-A fix request starts with diagnosis; the Small-fix budget applies to the fix, not the problem, and is declared after the cause is known. A Fast Small-fix bypasses Brainstorm, Cut, and Plan only when all hold: an explicit fix/change request for existing behavior; a post-diagnosis declared budget with actual within it; reversible worktree or trivial revert; local impact; no protected surface (auth, permissions, payments, data migration/deletion, public API/contract, security, irreversible operations); no new dependency, abstraction, configuration surface, directory, or framework layer; one command or manual scenario verifies it. Any miss promotes to Design-lite or Build. The two-line intent and the diff are the approval boundary; a passing Small-fix has no STOP.
+Diagnose first. Declare the Small-fix budget only after finding the cause. A Fast Small-fix bypasses Brainstorm, Cut, and Plan only when all hold: an explicit fix/change request for existing behavior; a post-diagnosis declared budget with actual within it; reversible worktree or trivial revert; local impact; no protected surface (auth, permissions, payments, data migration/deletion, public API/contract, security, irreversible operations); no new dependency, abstraction, configuration surface, directory, or framework layer; one command verifies it. Any miss promotes to Design-lite or Build. The two-line intent and the diff are the approval boundary; a passing Small-fix has no STOP.
 
-Before writing `Proof tier: narrow`, run `node scripts/devflow-smallfix.js --check --verify "<command>"`. Only `NARROW_OK` plus a narrow Depth Ledger permits narrow; `PROMOTE`, a missing checker, or a failed run uses `standard`. After diagnosis, declare expected files and lines in the two-line intent, then pass them as `--declared-files` and `--declared-lines`; actual above the declaration promotes, while file and line counts are warnings rather than hard caps. The checker counts the actual diff, blocks protected paths, deletions, binaries, and manifest changes, and runs the verification itself. A self-reported "small" is not evidence.
+Before writing `Proof tier: narrow`, run `node scripts/devflow-smallfix.js --check --verify "<command>"`. Only `NARROW_OK` plus a narrow Depth Ledger permits narrow; `PROMOTE`, a missing checker, or a failed run uses `standard`. After diagnosis, declare expected files and lines in the two-line intent, then pass them as `--declared-files` and `--declared-lines`; actual above the declaration promotes, while file and line counts are warnings rather than hard caps. The checker measures the diff, blocks protected paths, deletions, binaries and manifest changes, and runs verification.
 
 ### Depth Ledger
 
@@ -91,7 +93,7 @@ After discovery, read `skills/devflow-core/references/depth-ledger.md` and recor
 | Build | User asks to implement, fix, build, or land an approved change. | Select Cut, then Plan when construction needs several steps, then Build and Prove at `standard` or `full`. |
 | Recovery | Same target remains wrong after correction or proof failure. | Select PUA, consume recovery facts, then choose a different path. |
 
-Every creative or problem-directed change outside Fast Small-fix creates or updates one row in `docs/requirements.md`: Brainstorm writes `open` after request confirmation and depth choice, and Design-lite writes `open` with depth `C` when Brainstorm is skipped. Fast Small-fix creates no requirements row; a defect fix still appends one `docs/hotfix-log.md` row. Pure Q&A, lookup, read-only verification, and explicit independent reviews create no row.
+Every creative or problem-directed change outside Fast Small-fix creates or updates one row in `docs/requirements.md`: Brainstorm writes `open` after request confirmation and depth choice, and Design-lite writes `open` with depth `C` when Brainstorm is skipped. Fast Small-fix creates no requirements row; every defect needs an automated regression and one `docs/hotfix-log.md` row naming it. Pure Q&A, lookup, read-only verification, and explicit independent reviews create no row.
 
 ## Core Flow Map
 

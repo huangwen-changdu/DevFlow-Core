@@ -30,13 +30,17 @@ A tier may be raised at any point; never lower it to finish faster. `narrow` is 
 
 Use `skills/devflow-core/references/depth-ledger.md` for any change, fix or feature. After diagnosis or discovery, record blast radius, uncertainty, irreversibility, history, and risk debt; the depth selects `narrow`, `standard`, or `full`. An open decision-impact unknown blocks narrow and Build. Include the ledger line in the completion output. Stop when no decision-impact unknown remains; do not maximize a score.
 
+## Defect proof at every tier
+
+For each defect, identify a named automated regression in the normal suite. Capture the same case failing for the original symptom and passing on the fix. Use a safe isolated pre-fix copy or failing fixture for an existing fix. Never revert the user's work. Inspect the assertion and both outcomes. A missing case, an unrelated failure or a still-failing case is FAIL. Inability to run either side is BLOCKED. A manual reproduction or a suite exit code alone cannot pass. For a historical backfill, reconcile the agreed defect list against distinct case names. Report covered and uncovered defects separately. Do not log an old repair as a new fix.
+
 ## Small-fix Gate
 
 After diagnosis, for a Fast Small-fix, run `node scripts/devflow-smallfix.js --check --verify "<command>"`. The checker counts actual changed files and lines, blocks protected paths, deletions, binaries, and manifest changes, and runs the verification itself. Record the post-diagnosis estimate and pass `--declared-files`/`--declared-lines`; actual above the declaration promotes. File and line counts are warnings, not hard caps. Only `NARROW_OK` plus a narrow Depth Ledger permits `Proof tier: narrow`; `PROMOTE`, a missing checker, or a failed run returns standard facts to Core. A narrow claim without the checker receipt is FAIL. The agent never chooses narrow by assertion.
 
 ## Process
 
-1. Select the tier and the one command, test, build, lint, validation script, or manual scenario that proves the claim. After diagnosis, for a Fast Small-fix, the checker's `--verify` run is the named check; do not select narrow without `NARROW_OK`.
+1. Apply defect proof at every tier, including Fast Small-fix. Select the tier and the one command, test, build, lint, validation script, or manual scenario that proves the claim. After diagnosis, for a Fast Small-fix, the checker's `--verify` run is the named check; do not select narrow without `NARROW_OK`.
 2. Confirm changed files and plan anchors. For `standard`/`full`, read `.copilot/LEARNING_INDEX.md` and `docs/hotfix-log.md` for matching pitfalls (Method 15) and record `Recall evidence`. For `narrow`, read a prior row only when the symptom directly matches one.
 3. Run the check now, then independently inspect the actual implementation diff before interpreting the result. Where the suite already had failures, capture the failing set before the change and re-run the same set after: only the delta counts, and a pre-existing failure is not a new break.
 4. For `standard`/`full` code, run the **Simplify Pass** (`simplify-pass.md`) on the approved diff, then re-run the check after any applied edit.
@@ -57,7 +61,7 @@ Prove is the terminal direct-success step. `PASS` completes only after the tier'
 |---|---|
 | Docs/rules/skills | File presence, frontmatter, required wording, command entries, path consistency, scenario checklist. |
 | Code | Targeted test, build, lint, typecheck, or runtime scenario; inspect the actual implementation diff against the approved boundary and nearest comparable code; standard/full also run the Code Quality Review. |
-| Bug fix | Original symptom reproduction or regression check; verify any documented fix rationale and non-obvious failure condition. |
+| Bug fix | Named automated regression, failing and passing results, and the rerun command. Check the fix rationale and non-obvious failure condition. |
 | Framework design | Native capability coverage, anti-pattern gates, skill behavior, and output contracts. |
 | Productized skill pack | `npm test` or equivalent package validation. |
 
@@ -124,7 +128,7 @@ Every Blocker or Warning names the changed location, evidence, risk, and smalles
 Learning closure: narrow · card none · next intercept none
 ```
 
-When the change repaired a defect, append one `docs/hotfix-log.md` row: symptom, root cause, change points, modules, verify command, card yes/no. A defect fix without its row is incomplete. A card is created only for reusable, evidence-backed experience; `narrow` defaults to none unless the same problem recurs.
+For each new repair append one `docs/hotfix-log.md` row with symptom, root cause, change points, modules, `file#case` and rerun command in the verification cell, card yes/no. A defect fix without its row is incomplete. A card is created only for reusable, evidence-backed experience; `narrow` defaults to none unless the same problem recurs.
 
 ## Pressure Recovery
 

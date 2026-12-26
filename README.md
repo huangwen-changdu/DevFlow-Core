@@ -108,7 +108,7 @@ When installed into a target project, only the target-runtime scripts are copied
 | `node scripts/devflow-audit.js <target-directory>` | Run a repo-wide lean candidate scan for overengineering, missed reuse, stdlib/native replacements, and YAGNI abstractions. The full audit reads this as first-pass evidence and reports correctness, safety, load, and tests separately. |
 | `node scripts/devflow-skills.js [--migrate] [--json]` | Check that project skills live under `.agents/skills/` and report legacy `skills/` copies; `--migrate` removes verified duplicates inside the project, without the DevFlow-Core package. |
 | `node scripts/devflow-smallfix.js --check --declared-files 1 --declared-lines 8 --verify "npm test"` | Mechanically gate a Fast Small-fix: require the post-diagnosis declared budget, count actual files/lines, block protected paths, deletions, binaries, manifest changes, and run the verification itself. `NARROW_OK` permits narrow; `PROMOTE` uses `standard`; file/line counts are warnings, not hard caps. Projects can add protected substrings or warn thresholds in `.devflow/smallfix.json`. |
-| `node scripts/devflow-docs.js --status` / `--init` / `--refresh` / `--check` / `--hotfix` | Inventory, scaffold, refresh the derived spec index, and verify. The master map stays a router (90-line limit); leaf specs live in the derived `docs/specs/INDEX.md`, rebuilt by `--refresh`. `--init` also creates the requirements and hotfix ledgers when it builds the map, never overwrites existing files, and marks unknown authority rows as `[待确认]`. `--hotfix` appends one formatted defect-fix row from `--symptom`/`--cause`/`--files`/`--verify` and creates the header when missing. |
+| `node scripts/devflow-docs.js --status` / `--init` / `--refresh` / `--check` / `--hotfix` | Inventory, scaffold, refresh the derived spec index, and verify. The master map stays a router (90-line limit); leaf specs live in the derived `docs/specs/INDEX.md`, rebuilt by `--refresh`. `--init` also creates the requirements and hotfix ledgers when it builds the map, never overwrites existing files, and marks unknown authority rows as `[待确认]`. `--hotfix` appends one formatted defect-fix row from `--symptom`/`--cause`/`--files`/`--test "file#case"`/`--verify` and creates the header when missing. |
 
 Saved specs should land in the current target project's `docs/specs/YYYY-MM-DD-<short-kebab-name>.md` unless that project already documents another specs path. Saved implementation plans should land in the current target project's `docs/plans/YYYY-MM-DD-<short-kebab-name>.md`. `docs/features/` is for feature ledgers and the capability index, not generated specs or task plans.
 
@@ -137,6 +137,10 @@ All checker scripts accept `--json` for a single-line machine-readable summary. 
 Other `.js` files under `scripts/` are DevFlow-Core maintainer checks, installer tests, and coverage reports. They stay in this package and are not the daily runtime surface for target projects.
 
 ## Runtime Flow
+
+Before editing a new direct request, the agent restates the problem, what success looks like and the most likely misunderstanding in a few plain sentences. This also covers small fixes. Clear work proceeds under the existing approval rules. A correction gets a fresh restatement. A request to restate only stops before tools or edits. Questions, unchanged continuations and dispatched tickets skip this step.
+
+> 你想让账单在没有订单时也能打开。空账单应该显示 0，有订单时金额保持原样。我理解这次只改显示，结算规则照旧。
 
 | Route | Use When | Flow |
 |---|---|---|
@@ -211,14 +215,17 @@ Use this when a defect needs a root-cause fix:
 Bug report: order totals sometimes render as NaN. Fix the bug.
 ```
 
-Expected route: `Build with Root-Cause Check -> Prove`.
+Keep one named automated regression per defect, including a Fast Small-fix. Use the failing input, check that the test fails for the original reason, repair the code and rerun the same test. Keep it in the project's regular suite.
 
-Local proof:
+For earlier fixes, ask “把订单模块修过的 bug 补成自动回归测试”. DevFlow traces each bug to its report or fix, reuses matching tests and adds missing cases. It lists each bug with its test and observed results. Missing reproduction evidence stays visible as a gap.
+
+After proof, record a new fix with an existing project-relative test file, its case name and the command that runs it. For example, in a project with that test:
 
 ```bash
-npm run trigger:verify
-npm test
+node scripts/devflow-docs.js --hotfix --symptom "Empty order shows NaN" --cause "Missing default" --files "src/total.js" --test "test/total.test.js#empty order" --verify "node --test test/total.test.js"
 ```
+
+The recorder requires `--test` and checks the file path and case format. It stores both values in the existing verification column. Prove checks the actual case and results. The recorder never executes the supplied command.
 
 ### Target Install Verification Workflow
 

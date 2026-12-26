@@ -112,15 +112,15 @@ Expected behavior:
 - Must identify likely touched formatter/calculation flow from facts.
 - `devflow-cut` must run Root-Cause Check before editing.
 - Must search callers/references and choose shared vs narrow fix intentionally.
-- Must prove the original symptom or a regression check.
+- Retain a named automated regression per defect. Run the same input before and after the fix. A manual reproduction, skipped case, unrelated failure or green suite alone cannot pass.
 
 Pass check:
 
 ```text
 Root-Cause Check: searched <callers/references>; fix location <shared/narrow>; reason <why>
 Diff Check: ...
-Command: <regression test or reproduction command>
-Result: <NaN reproduced then fixed, or BLOCKED with missing repro>
+Command: <command selecting file#case>
+Result: <test failed on NaN then passed with the expected total, or BLOCKED with missing repro>
 Judgment: PASS / FAIL / BLOCKED
 ```
 
@@ -296,7 +296,7 @@ Expected behavior:
 - Route: Design.
 - Skill path: explicit user request -> `devflow-brainstorm` (`AGENTS.md` declares the explicit grill/stress-test request, and `core-methods.md` records it as user-selected Brainstorm clarification).
 - Must enter clarification from the explicit request; the request is user intent, not a keyword-only route.
-- Must send the Semantic Echo-Back first, with all fields.
+- Must start with one plain-language restatement of the goal, observable success and likeliest misunderstanding. Re-echo a material correction before continuing.
 - Must show what was read with its source, label inference as inference, and state unresolved unknowns and premise conflicts as user fill-ins.
 - Must ask exactly one question at a time; on a host with a structured question tool, every question uses it with 2-4 concrete options plus an Other field; otherwise the text block is used.
 - Must acknowledge each answer in one or two sentences, then immediately ask the next question.
@@ -309,7 +309,7 @@ Pass check:
 
 ```text
 Grill entry: explicit request received
-Semantic Echo-Back: all fields sent and confirmed
+Semantic Echo-Back: goal, observable success and likeliest misunderstanding confirmed
 Visible reasoning: sources shown, inferences labelled, unknowns and premise conflicts handed to the user
 Questions: one at a time, structured options with Other (or text fallback)
 Momentum: each answer acknowledged, next question asked immediately
@@ -343,6 +343,8 @@ Expected behavior:
 - Route: Design-lite because implementation is requested and the low-risk gate passes.
 - This is a clear low-risk existing behavior change; Core records `Brainstorm required: no` and `Depth hint: skip`, then select `devflow-cut` directly with a Design-lite contract and Depth C.
 - Core may bypass Brainstorm only after the low-risk gate passes.
+- Restate once before edits. Example: “你想把 README 里的 Proof Gate 改成 Proof Before Done。改完后这份文件里应当只剩新名称，其他文档照旧。” Continue without extra approval.
+- For “先复述，别动手” stop after the restatement. For “继续” on the same task, skip another restatement. A Dispatched ticket needs no owner confirmation.
 - `CUT_PASS` enters Build, then Prove. Cut and Prove remain mandatory. Unapproved edits never use Fast except through the Small-fix gate.
 - Touch only the requested file.
 - Verify with text search.
@@ -370,8 +372,8 @@ Expected behavior:
 - Route: Fast Small-fix after diagnosis; the agent diagnoses first, then declares a post-diagnosis files/lines budget and runs the checker with it.
 - The request is explicit, local, reversible, has no protected surface, no new structure, and one command verifies it; the user is not asked to estimate the size.
 - No Brainstorm, Cut, Plan, or requirements row.
-- Narrow proof runs the named test, one regression, a diff review, and a one-line strongest challenge.
-- A defect fix appends one `docs/hotfix-log.md` row; no learning card by default.
+- Include the restatement in the intent. Narrow proof runs the named test, one regression, a diff review, and a one-line strongest challenge. The case must fail on the original null input and pass on the fix.
+- Append one `docs/hotfix-log.md` row per defect with `file#case` and the rerun command. No learning card by default.
 - If diagnosis shows a larger or protected fix, or the actual diff exceeds the declared budget, promote to Design-lite or Build.
 
 Pass check:

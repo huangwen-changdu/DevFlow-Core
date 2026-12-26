@@ -28,7 +28,7 @@ Extract only knowledge that can help a future task:
 |---|---|---|
 | Fast Small-fix defect | Append one hotfix row; no requirements row; no card by default | `docs/hotfix-log.md` |
 | Reusable execution experience or proven work pattern | Create or update one focused card | `.copilot/cards/` |
-| A defect fix landed | Append one row (create the file with its standard header when missing): symptom, root cause, change points, modules, verify command, and the linked card or `no` | `docs/hotfix-log.md` |
+| A defect fix landed | Append one row (create the file with its standard header when missing): symptom, root cause, change points, modules, regression case, rerun command, and the linked card or `no` | `docs/hotfix-log.md` |
 | User-visible capability or interface contract changed | Add or update one row: what it does, its trigger words, its entry point, its verify command, and its source plan | `docs/features/INDEX.md` |
 | The same how-to preference was corrected twice | Create or update one `Scope: global` preference card | `.copilot/cards/` |
 | Code-evidenced structure changed | Refresh the pack structure through `devflow-project-knowledge` without waiting for confirmation | `docs/project-knowledge/` |
@@ -53,7 +53,7 @@ Project-knowledge candidates include changed domain semantics, rules, boundaries
    - skip if it is ordinary narration, a one-off fact, already covered, or too context-specific
 6. Create `.copilot/LEARNING_INDEX.md`, `.copilot/cards/`, and one focused card only when the result belongs in project learning; do not create empty learning storage after a no-record review.
 7. Update `.copilot/LEARNING_INDEX.md` when a card changed.
-8. Append one `docs/hotfix-log.md` row when the task repaired a defect; when the file is missing, create it with the standard header (`日期`/`症状`/`根因`/`改动点`/`涉及模块`/`关联学习卡`/`验证命令`/`是否已沉淀`) and add it to `docs/INDEX.md` when the map does not name it, then append — absence is never a skip. Draft it with `node scripts/devflow-docs.js --hotfix --symptom ... --cause ... --files ... --verify ...` when available. `no` in the sediment column means this fix and any later occurrence of the same pattern must become a card.
+8. Append one `docs/hotfix-log.md` row per newly repaired defect. Put the test's repo-relative `file#case` and rerun command together under 验证命令. Keep earlier rows intact. When the ledger is missing, create it with the standard header (`日期`/`症状`/`根因`/`改动点`/`涉及模块`/`关联学习卡`/`验证命令`/`是否已沉淀`) and add it to `docs/INDEX.md` when the map does not name it, then append — absence is never a skip. Draft it with `node scripts/devflow-docs.js --hotfix --symptom ... --cause ... --files ... --test "file#case" --verify ...` when available. `no` in the sediment column means this fix and any later occurrence of the same pattern must become a card.
 9. Report learning closure before completion.
 
 ## Repeat Correction Gate

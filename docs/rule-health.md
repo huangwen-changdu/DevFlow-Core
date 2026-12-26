@@ -24,6 +24,8 @@
 | Depth Ledger gate | `devflow-core` / `devflow-prove` | baseline 2026-11-25 | 2027-02-23 | observe |
 | Recall check（踩坑召回） | `devflow-prove` | 2026-11-17（Recall evidence 修复） | 2027-02-23 | keep |
 | Hotfix ledger row | `devflow-learn` | baseline 2026-11-25 | 2027-02-23 | observe |
+| 开工前复述 | `devflow-core` | baseline 2026-12-26 | 2027-03-26 | observe |
+| 每个缺陷关联自动回归用例 | `devflow-build` / `devflow-prove` / `devflow-learn` | baseline 2026-12-26 | 2027-03-26 | observe |
 | Requirements ledger terminal | `devflow-prove` | baseline 2026-11-25 | 2027-02-23 | observe |
 | Route consistency check | `scripts/validate-route-consistency.js` | baseline 2026-11-25 | 2027-02-23 | observe |
 | Mirror parity check | `scripts/validate-devflow.js` | 2026-11-18（安装落位修复） | 2027-02-23 | keep |

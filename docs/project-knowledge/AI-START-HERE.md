@@ -69,6 +69,7 @@ DevFlow-Core 是一个可安装的 AI 编码代理工作流框架：把问题/�
 ## 生命周期路由（速览，细节以 AGENTS.md + core SKILL 为准）
 
 - 路由表 6 条：Problem / Fast / Design-lite / Design / Build / Recovery
+- 直接开发请求开工前按 `core-methods.md` 简短复述一次。缺陷修复需保留具名回归用例，历史补测见 `build-methods.md`。`devflow-docs.js --hotfix` 用 `--test "文件#用例"` 和 `--verify` 关联用例及重跑命令。
 - 直接成功边：A `Brainstorm→Spec→Cut→Plan→Build→Prove`；B `Brainstorm→Cut→Plan→Build→Prove`；C `Brainstorm→Cut→Build→Prove`
 - 回 Core 的非唯一状态：`CUT_REDUCE/REUSE/BLOCKED`、scope drift、`BUILD_BLOCKED`、Proof `FAIL/BLOCKED`、PUA recovery
 - 生命周期节点活跃时，只在需要你拍板的情况下，把状态并入消息末尾那个 fenced 回执块：`▸ devflow · <node> → <next> · awaiting approval`；不改变你下一步动作的行不出现

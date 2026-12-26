@@ -78,7 +78,7 @@
 | 新增 spec | 跑 `--refresh` 重建 `docs/specs/INDEX.md` | 派生索引覆盖全部 spec，不手写 | check |
 | 能力或接口契约变化 | `docs/features/INDEX.md` 一行 | 触发词、入口、验证命令、关键文件、来源计划 | index |
 | 每次落地 | 项目根 PROGRESS.md 摘要；`docs/project-knowledge/` change-log | 日期、变更、涉及模块；业务语义待确认 | 无 |
-| 一次缺陷修复 | `docs/hotfix-log.md` 表尾追加一行；缺失时先建表头 | 日期、症状、根因、改动点、涉及模块、验证命令；可复用则建卡并回填 | 无 |
+| 一次缺陷修复 | `docs/hotfix-log.md` 表尾追加一行；缺失时先建表头 | 日期、症状、根因、改动点、涉及模块、自动回归用例与验证命令，可复用则建卡并回填 | 无 |
 | 规则新增或降级 | `docs/rule-health.md` 一行 | 最近拦截、复核日、决定与替代证据 | 无（季度人工复核） |
 | 新根文档 | 本页「根文档」区登记 | 路径真实存在 | check |
 | 可复用经验 | `.copilot/cards/*.md` + `../.copilot/LEARNING_INDEX.md` | Trigger、Lesson、Next action、Evidence | learn |

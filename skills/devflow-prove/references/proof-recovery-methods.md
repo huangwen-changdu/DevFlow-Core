@@ -8,7 +8,7 @@ Keep proof context proportional to the change. Always load this reference. Load 
 
 ## Method 13: Proof Before Done
 
-Run fresh, narrow evidence before a completion claim. Rules and skills need file, trigger, load, and downstream evidence. Code needs a focused test, build, lint, typecheck, or reproducible scenario. A bug fix needs symptom or regression proof.
+Run fresh, narrow evidence before a completion claim. Rules and skills need file, trigger, load, and downstream evidence. Code needs a focused test, build, lint, typecheck, or reproducible scenario. Each bug fix needs a named automated regression in the normal suite, including Fast Small-fix. Report `file#case`, command, failure on the original symptom and success on the fix. Where history is unavailable, use an isolated failing fixture. If an actual result is missing, withhold PASS.
 
 ```text
 Command: <actual command>

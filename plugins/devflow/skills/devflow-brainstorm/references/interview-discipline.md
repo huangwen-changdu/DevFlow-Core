@@ -11,8 +11,7 @@ Read the shared `skills/devflow-core/references/depth-ledger.md` before fixing c
 ```text
 User request
 -> read minimum relevant facts
--> show what was read, what it implies, and what is still unknown
--> Semantic Echo-Back (all fields, even when none)
+-> Semantic Echo-Back (goal, observable success and likeliest misunderstanding), then material evidence
 -> wait for confirm or correction if materially unsettled or explicitly grilled
 -> one question at a time, each with a recommended answer
 -> structured question tool on capable hosts (2-4 concrete options plus Other), text block otherwise
@@ -41,31 +40,25 @@ When no decision-impact gap remains, ask no clarification question. An explicit 
 
 ## Semantic Echo-Back
 
-Start every Brainstorm pass with this understanding check:
+Use Core's plain-language restatement. Describe the problem in your own words using the user's language. Give a checkable result and a likely scope mistake. A specific boundary works when no real question remains.
 
-```text
-My understanding:
-- Problem to solve: <one sentence in the user's domain language>
-- What I read: <path:line or command → what it showed, or none>
-- Where your terms or facts seem off: <your wording or premise vs. project facts, or none>
-- What I infer (tell me if wrong): <inference and its basis, or none>
-- What I do not know (you must fill): <unknown that changes the answer, or none>
-- NOT what you want: <likely misreading ruled out, or none>
-```
+> 你想让导出的订单和页面上筛出来的一致。选了“已付款”，导出的每一行都得是已付款订单。我理解要导出所有符合条件的订单，包含后面几页。
+
+Keep the decision-relevant evidence visible in the user's language. What I read gives the source and finding. Where your terms or facts seem off identifies any premise conflict. What I infer labels assumptions and their basis. What I do not know identifies a missing decision.
 
 Rules:
 
 - When required separately, it is its own message and ends with the confirm-or-correct question. In a combined message, ask only for the depth choice.
-- Include all fields, even when a field is `none`.
+- Omit empty labels. Keep the goal, observable success and likeliest misunderstanding.
 - If multiple interpretations are plausible, present the alternatives in the echo-back; do not choose one.
 - Facts from code, configuration, tests, or documentation are stated rather than asked.
 - Business intent and user-visible boundaries are confirmed rather than inferred.
 - If the user corrects the understanding, apply the Understanding Revision Rule below.
-- For a separate echo-back, use the structured question tool when available. Keep the fields visible in the message.
+- For a separate echo-back, use the structured question tool when available. Keep the short restatement visible.
 
 ## Visible Reasoning
 
-A conclusion the user cannot check is indistinguishable from a guess. Every user-facing turn in this skill shows the reasoning that produced it.
+A conclusion the user cannot check is indistinguishable from a guess. Show the evidence the user needs to check a conclusion.
 
 | Item | Visible as | Example |
 |---|---|---|

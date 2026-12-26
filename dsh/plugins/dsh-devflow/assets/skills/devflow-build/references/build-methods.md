@@ -27,6 +27,14 @@ Build owns how. A v2 plan task gives `Files`, `Change`, `Acceptance`, `Verify`, 
 
 After a slice passes its verification, write back the plan's `## Progress` row: `doing` while in flight, `done` with the command and key result when verified. On a legacy plan without a Progress table, report the same evidence in the completion message.
 
+### Historical regressions
+
+When earlier fixes are in scope, match each distinct defect to the behavior that failed. Group duplicate reports of the same failure. Split a record that describes independent bugs. Use the original input, trigger and expected result from the issue, fix diff or `docs/hotfix-log.md`. Avoid guessing from a commit title.
+
+1. Look for a test that already exercises that exact failure. Reuse it if it catches the defect. Otherwise add or strengthen a named case in the nearest suite. Each parameterized example needs its own identifiable name.
+2. Exercise the same assertion on an isolated pre-fix copy or a faithful failing fixture, then on current code. Check the failure reason. Missing dependencies or a skipped test do not demonstrate the bug. Leave the working tree and historical records intact.
+3. Return one mapping per bug with its source, `file#case`, rerun command and observed results. Link it from the project's existing regression records when available. If evidence is insufficient, name the missing input or expected result and mark that case uncovered. Never count a log entry, a placeholder or a text match on the log as a test.
+
 ## Change Surface Mapping
 
 A plan fixes the boundary; it cannot fix what the executor never looks at. Two failures survive a good plan: a choice the plan left open, and a consumer nobody traced. Before the first edit record:

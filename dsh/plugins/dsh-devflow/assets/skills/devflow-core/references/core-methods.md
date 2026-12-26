@@ -31,6 +31,23 @@ Apply these principles to every route:
 | Proof and recovery | `skills/devflow-prove/references/proof-recovery-methods.md` | completed Build direct Prove or Core exception selection |
 | Learning-card lifecycle | `skills/devflow-learn/SKILL.md` | Prove PASS review or reusable correction |
 
+## Plain-language restatement
+
+For a new Direct change, before the first edit, tell the user in their language what problem they want solved, how they can see it worked and the likeliest misunderstanding. Use your own words in two or three short sentences. Make the last point a concrete boundary or a genuine uncertainty. Skip jargon, task lists and skill names. Never invent a doubt.
+
+- Use the Brainstorm echo-back, Small-fix intent or Design-lite contract as the same message. Cover approved work once. Clear work continues under the existing gates without a new approval.
+- If the user wants only a restatement or says to wait, give only that restatement and wait for confirmation before tools, planning or edits. If a material ambiguity remains, resolve it before changing anything.
+- After a correction, restate the corrected goal, check and boundary. Keep Brainstorm's separate confirmation for material corrections.
+- Skip Q&A, lookup, unchanged continuations and Dispatched tickets. Do not repeat the restatement at each handoff.
+
+“你想让账单在没有订单时也能打开。空账单显示 0，有订单时金额照旧。我理解这次只改显示，结算规则不变。”
+
+## Automated regressions
+
+For each defect being fixed, including a Fast Small-fix, turn the reported failure into a named test before repairing it. Use the project's usual runner and assert the outcome that matters to the user. Keep the case in the suite. Record the same test failing on that symptom and passing on the fix, with its file, case name and rerun command. Include the test in the Small-fix budget. If it no longer fits, promote the fix.
+
+When asked to cover past bugs, use the agreed scope and read its hotfix rows, issue reports and fix history. Follow the historical regression instructions in `skills/devflow-build/references/build-methods.md`. A routine change does not authorize an unrelated backlog sweep.
+
 ## Method 1: Context Map
 
 Start at the closest relevant source, test, or artifact. Follow callers, contracts, and diagnostics that can resolve a concrete uncertainty without asking permission to read more. When a wider investigation matters to the user, explain what evidence you still need and why. Stop exploring when the decision is supported or the remaining gap requires user input or unavailable evidence.
@@ -79,7 +96,7 @@ Brainstorm is required for new behavior, ambiguity, cross-module or externally v
 
 Unapproved edits never use Fast except through the Small-fix gate. A skip records `Brainstorm required: no` and `Depth hint: skip`, writes a Design-lite contract (goal, acceptance, exclusions, required behaviors with B IDs, invariants, edge cases), and enters Cut at Depth C. Compact is only for a Core-sent hint where goal, scope, and acceptance are already clear and one named residual risk remains that is not security, data-loss, permission, contract, or irreversible work. Core never lets Brainstorm choose skip or depth.
 
-Fast Small-fix: after diagnosis, an explicit fix/change request for existing behavior, a declared files/lines budget with actual within it, reversible, local, no protected surface, no new structure, and one-command proof. It skips Brainstorm, Cut, and Plan, proves at `narrow`, and creates no requirements row; any miss promotes to Design-lite or Build.
+Fast Small-fix: after diagnosis, an explicit fix/change request for existing behavior, a declared files/lines budget with actual within it, reversible, local, no protected surface, no new structure, and one-command proof including a named automated regression for a bug. It skips Brainstorm, Cut, and Plan, proves at `narrow`, and creates no requirements row; any miss promotes to Design-lite or Build.
 
 Low-risk autonomy compresses clarification; it does not authorize implementation. Cut still checks reuse, native options, overbuild, diff, and scope, and Prove still requires fresh evidence and adversarial review.
 
@@ -98,7 +115,7 @@ A direct session (owner present) keeps Method 2A and every user STOP.
 
 When Core selects Brainstorm for creative work — creating features, building components, adding functionality, modifying behavior, or defining an unapproved problem-directed change — load it before implementation. Clear low-risk existing behavior is the only creative-work bypass. Pure Q&A, lookup, verification, investigation-only reports, and already approved changes remain outside this entry gate.
 
-Read relevant facts, echo the request, and resolve one material uncertainty at a time. A clear ordinary request may combine the echo-back, findings, and depth approval. An explicit grill or unresolved material uncertainty keeps the separate echo-back confirmation. Finish with this artifact:
+Read relevant facts, use the plain-language restatement as the echo-back, and resolve one material uncertainty at a time. A clear ordinary request may combine the echo-back, findings, and depth approval. An explicit grill or unresolved material uncertainty keeps the separate echo-back confirmation. Finish with this artifact:
 
 ```text
 Confirmed request:

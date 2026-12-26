@@ -19,7 +19,7 @@ function usage() {
   console.log("  --check    verify the map routes, the spec index covers every spec, and the map stays within 90 lines");
   console.log("  --refresh  rebuild docs/specs/INDEX.md from the filesystem (derived, safe to rerun)");
   console.log("  --preview  with --init, print the generated file bodies without writing");
-  console.log("  --hotfix   append one hotfix-log row from --symptom/--cause/--files/--verify (creates the header when missing); optional --modules/--card/--sediment/--date");
+  console.log("  --hotfix   append one hotfix-log row from --symptom/--cause/--files/--test <file#case>/--verify <command> (records evidence, never runs the command); optional --modules/--card/--sediment/--date");
   console.log("  --root     project root, default current directory");
   console.log("  --force    regenerate docs/INDEX.md; other generated files are never overwritten");
 }
@@ -208,7 +208,7 @@ const REQUIREMENTS_SKELETON = [
 const HOTFIX_LOG_SKELETON = [
   "# Hotfix 记录（Hotfix Log）",
   "",
-  "> 摘要: 用途=一行一次记录缺陷修复的改动点 | 维护=每次缺陷修复由 devflow-learn 追加一行 | 机检=无",
+  "> 摘要: 用途=每次修复追加一行。在验证命令列写明自动回归用例（文件#名称）和重跑命令。",
   "",
   "## 记录",
   "",
@@ -420,7 +420,7 @@ function render(root, detected, planned = new Set()) {
   lines.push(`| 新增 spec | 跑 \`--refresh\` 重建 ${pathCell("docs/specs/INDEX.md")} | 派生索引覆盖全部 spec，不手写 | check |`);
   lines.push(`| 能力或接口契约变化 | ${pathCell("docs/features/INDEX.md")} 一行 | 触发词、入口、验证命令、关键文件、来源计划 | index |`);
   lines.push("| 每次落地 | 项目根 PROGRESS.md 摘要；`docs/project-knowledge/` change-log | 日期、变更、涉及模块；业务语义待确认 | 无 |");
-  lines.push(`| 一次缺陷修复 | ${pathCell("docs/hotfix-log.md")} 表尾追加一行；缺失时先建表头 | 日期、症状、根因、改动点、涉及模块、验证命令；可复用则建卡并回填 | 无 |`);
+  lines.push(`| 一次缺陷修复 | ${pathCell("docs/hotfix-log.md")} 表尾追加一行；缺失时先建表头 | 日期、症状、根因、改动点、涉及模块、自动回归用例与验证命令，可复用则建卡并回填 | 无 |`);
   lines.push("| 新根文档 | 本页「根文档」区登记 | 路径真实存在 | check |");
   lines.push(`| 可复用经验 | \`.copilot/cards/*.md\`${learnIndex} | Trigger、Lesson、Next action、Evidence | 无 |`, "");
   lines.push("需求状态机：`open -> designed -> planned -> built -> landed`；非终态可转 `opt-out` 或 `dropped`。", "");
@@ -603,12 +603,26 @@ function hotfixCell(value) {
 /** Appends one defect-fix row; the thinking stays with the agent, the table formatting and header stay mechanical. */
 function appendHotfix(root, options) {
   for (const key of ["symptom", "cause", "files", "verify"]) {
-    if (!options[key] || !String(options[key]).trim()) throw new Error(`--hotfix requires --${key}`);
+    const value = String(options[key] ?? "").trim();
+    if (!value || value.startsWith("--")) throw new Error(`--hotfix requires --${key}`);
+  }
+  const test = String(options.test ?? "").trim();
+  const [file, ...name] = test.split("#");
+  const location = path.resolve(root, file);
+  const relative = path.relative(root, location);
+  if (!file || file.startsWith("--") || path.isAbsolute(file) || path.isAbsolute(relative) ||
+      relative.startsWith(".." + path.sep) || !name.join("#").trim() || test === options.verify.trim() ||
+      !fs.statSync(location, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error("--hotfix requires --test <file#case> identifying the automated regression, separate from --verify");
   }
   const rel = path.join("docs", "hotfix-log.md");
   const target = path.join(root, rel);
   const date = options.date || today();
-  const row = `| ${hotfixCell(date)} | ${hotfixCell(options.symptom)} | ${hotfixCell(options.cause)} | ${hotfixCell(options.files)} | ${hotfixCell(options.modules || options.files)} | ${hotfixCell(options.card || "-")} | ${hotfixCell(options.verify)} | ${hotfixCell(options.sediment || "no")} |`;
+  // Preserve the eight-column format so existing ledgers need no migration.
+  const evidence = `用例 ${test} · ${options.verify}`;
+  const cells = [date, options.symptom, options.cause, options.files, options.modules || options.files,
+    options.card || "-", evidence, options.sediment || "no"].map(hotfixCell).join(" | ");
+  const row = `| ${cells} |`;
   if (options.dryRun) return { rel: rel.replaceAll("\\", "/"), row, created: false, dryRun: true };
   fs.mkdirSync(path.dirname(target), { recursive: true });
   let created = false;
@@ -650,17 +664,22 @@ function selfTest() {
   for (const column of ["日期", "症状", "根因", "改动点", "涉及模块", "关联学习卡", "验证命令", "是否已沉淀"]) {
     if (!hotfixSkeleton.includes(column)) throw new Error(`self-test expected the hotfix log to publish ${column}`);
   }
+  fs.writeFileSync(path.join(tmp, "app.test.js"), 'require("node:test")("null | input", () => {});');
   const hotfixResult = appendHotfix(tmp, {
     date: "2026-01-02",
     symptom: "null check | crash",
     cause: "missing guard",
     files: "src/a.js",
-    verify: "node -e 0"
+    test: "app.test.js#null | input",
+    verify: "node --test app.test.js"
   });
   if (!hotfixResult.row.includes("null check \\| crash")) throw new Error("self-test expected the hotfix row to escape pipes");
+  if (!hotfixResult.row.includes("app.test.js#null \\| input · node --test app.test.js")) {
+    throw new Error("self-test expected a named regression and rerun command in the same cell");
+  }
   const hotfixBody = fs.readFileSync(path.join(tmp, "docs", "hotfix-log.md"), "utf8");
   if (!hotfixBody.includes("2026-01-02") || !hotfixBody.includes("missing guard")) throw new Error("self-test expected the hotfix row to be appended");
-  const hotfixDry = appendHotfix(tmp, { symptom: "x", cause: "y", files: "z", verify: "v", dryRun: true });
+  const hotfixDry = appendHotfix(tmp, { symptom: "x", cause: "y", files: "z", test: "app.test.js#null | input", verify: "v", dryRun: true });
   if (!hotfixDry.dryRun || !hotfixDry.row.includes("| x |")) throw new Error("self-test expected --hotfix --dry-run to avoid writing");
   if (fs.existsSync(path.join(tmp, "src", "api", "ARCHITECTURE.md"))) {
     throw new Error("self-test expected no per-directory architecture file");
@@ -774,6 +793,7 @@ function main() {
         cause: flag("--cause"),
         files: flag("--files"),
         modules: flag("--modules"),
+        test: flag("--test"),
         verify: flag("--verify"),
         card: flag("--card"),
         sediment: flag("--sediment"),
