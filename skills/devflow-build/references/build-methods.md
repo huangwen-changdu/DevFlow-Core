@@ -88,7 +88,7 @@ A function may contain several steps when they form one coherent business narrat
 
 ## Quality Gates Before Handoff
 
-Run the anti-AI-voice quality gates alongside the Readability Outcome Check before handoff. Load `prose-quality-checklist.md` and clear every flagged pattern for completion messages, commit and PR text, and created documents; load `ui-slop-checklist.md` and clear all six-axis scores and gates when the change emits UI or design output. Fix every hit and rerun the check; an unfixed hit stays in Build rather than reaching Prove.
+Run the anti-AI-voice quality gates alongside the Readability Outcome Check before handoff. Build loads `prose-quality-checklist.md` once before handoff and clears every flagged pattern for completion messages, commit and PR text, and created documents, recording the 无命中 or fixed conclusion in the Build handoff receipt so Prove cites that receipt instead of re-reading it; load `ui-slop-checklist.md` and clear all six-axis scores and gates when the change emits UI or design output. Fix every hit and rerun the check; an unfixed hit stays in Build rather than reaching Prove.
 
 Close the gates with the shared execution receipt (`core-methods.md`): name the checked objects — which message, commit text, document, or UI output — the hits found and fixed or 无命中, and cite the existing artifact (for UI output the recorded six-axis scores ride in proof evidence). A non-visual task records the visual check 不适用 with that reason; a gate whose condition held but did not run stays 未执行 or 受阻 in the receipt.
 

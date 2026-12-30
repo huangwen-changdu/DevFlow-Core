@@ -1,88 +1,41 @@
 # DevFlow Brainstorm Interview Discipline
 
-Use this reference only while `devflow-brainstorm` clarifies and explores a request. It is not a route, design, planning, recovery, or documentation workflow.
+Use this reference only while `devflow-brainstorm` clarifies and explores a request — mainly when gaps, ambiguity, or corrections make clarification non-trivial. It is not a route, design, planning, recovery, or documentation workflow.
+
+Ownership split: confirmation flow, `Clarification Depth` tiers, `Understanding Revision Rule`, `Fixed Output Contract` fields, and `A/B/C Gate` live in `skills/devflow-brainstorm/SKILL.md` (single source; never copy their templates here). This reference supplies judgment aids only: Visible Reasoning labels, One-Question Discipline, Multi-Angle exploration, and ambiguity signals.
 
 ## Depth Ledger
 
 Read the shared `skills/devflow-core/references/depth-ledger.md` before fixing clarification depth. High uncertainty or risk debt keeps `standard`/`deep`; low depth permits `compact`, but new behavior still goes through Brainstorm. Stop when no decision-impact unknown remains; do not keep asking to raise a score.
 
-## Clarification Loop
-
-```text
-User request
--> read minimum relevant facts
--> Semantic Echo-Back (goal, observable success and likeliest misunderstanding), then material evidence
--> wait for confirm or correction if materially unsettled or explicitly grilled
--> one question at a time, each with a recommended answer
--> structured question tool on capable hosts (2-4 concrete options plus Other), text block otherwise
--> one-to-two-sentence acknowledgement, then immediately ask the next question
--> mandatory multi-angle exploration and problem-space recommendation
--> corrected echo-back when understanding materially changes
--> unresolved fill-ins and premise conflicts put to the user
--> fixed Confirmed request summary
--> user-selected A/B/C gate
--> A starts Spec; B/C start Cut; missing depth returns facts to Core
-```
-
-`devflow-core` consumes only missing-depth, exception, and non-unique facts. This reference presents A/B/C but never selects the depth; the selected branch starts directly.
-
-## Clarification Depth
-
-Core selects a depth hint for analysis breadth. The echo-back and explicit depth approval remain required. Combine them with findings for an ordinary request without unresolved material uncertainty or a premise conflict. Use separate echo-back confirmation for explicit grill or unsettled requests.
-
-| Tier | Entry condition | Moves |
-|---|---|---|
-| `compact` | Core has supplied clear goal, scope, constraints, acceptance, and a bounded material-risk reason. | Echo-back, risk/edge/acceptance check, decision-impact questions only, then fixed summary. |
-| `standard` | Several relevant uncertainties or interacting impacts exist without full ambiguity. | Fitting angles with trade-offs and recommendation; every other duty unchanged. |
-| `deep` | Ambiguity, high impact, cross-module/external effects, irreversible/security/data-loss/permission/contract risk, or missing facts. | Full multi-angle checklist with per-angle report; directions with trade-offs; recommendation. |
-
-When no decision-impact gap remains, ask no clarification question. An explicit A/B/C choice in response to the combined message confirms its summary.
-
 ## Semantic Echo-Back
 
-Use Core's plain-language restatement. Describe the problem in your own words using the user's language. Give a checkable result and a likely scope mistake. A specific boundary works when no real question remains.
+Echo-back wording and when to combine or confirm separately follow `Clarification Process` in `skills/devflow-brainstorm/SKILL.md`. Keep three short plain-language sentences (goal, checkable success, likeliest scope mistake) and attach only non-empty items from `Visible Reasoning` below.
 
 > 你想让导出的订单和页面上筛出来的一致。选了“已付款”，导出的每一行都得是已付款订单。我理解要导出所有符合条件的订单，包含后面几页。
 
-Keep the decision-relevant evidence visible in the user's language. What I read gives the source and finding. Where your terms or facts seem off identifies any premise conflict. What I infer labels assumptions and their basis. What I do not know identifies a missing decision.
-
-Rules:
-
-- When required separately, it is its own message and ends with the confirm-or-correct question. In a combined message, ask only for the depth choice.
-- Omit empty labels. Keep the goal, observable success and likeliest misunderstanding.
-- If multiple interpretations are plausible, present the alternatives in the echo-back; do not choose one.
-- Facts from code, configuration, tests, or documentation are stated rather than asked.
-- Business intent and user-visible boundaries are confirmed rather than inferred.
-- If the user corrects the understanding, apply the Understanding Revision Rule below.
-- For a separate echo-back, use the structured question tool when available. Keep the short restatement visible.
+Multiple plausible interpretations go into the echo-back as alternatives rather than picking one. State code/config/test facts instead of asking them; confirm business intent instead of inferring it.
 
 ## Visible Reasoning
 
-A conclusion the user cannot check is indistinguishable from a guess. Show the evidence the user needs to check a conclusion.
+This section is the single owner of the four evidence labels and their display rules (`What I read`, `Where your terms or facts seem off`, `What I infer`, `What I do not know`). A conclusion the user cannot check is a guess; show the evidence needed to check it, in natural prose.
 
-| Item | Visible as | Example |
+| Label | Show | Example |
 |---|---|---|
-| What was read | `path:line` or the command, plus what it showed | `skills/devflow-cut/SKILL.md:41 → 第 4 步先问"这件事是否已经存在"` |
-| What it ruled out | the question this fact made unnecessary | "所以我不再问「要不要新建一套机制」" |
-| Inference | the inference, its basis, and what would overturn it | "我推断 A，依据 B；如果 C 成立则相反" |
-| Unknown | a concrete fill-in request, with why it changes the answer | "你还需确认 X，它决定 Y" |
-| Wrong term or premise | the user's words, the project fact, and which one governs | "你说有缓存层，但 `src/` 里没有；是记错，还是指另一套？" |
+| What I read | `path:line` or command plus what it showed; also what it ruled out and load-bearing empty results | `skills/devflow-cut/SKILL.md:41 → 第 4 步先问是否已存在，所以不再问要不要新建机制` |
+| Where your terms or facts seem off | the user's term, the project fact, the conflict, and which governs | `你说有缓存层，但 src/ 里没有；以代码为准，还是指另一套？` |
+| What I infer | the inference, its basis, and what would overturn it (labelled as inference, never folded into facts) | `我推断 A，依据 B；如果 C 成立则相反` |
+| What I do not know | a concrete fill-in decision and what it changes (never a silent default) | `还需确认 X，它决定验收边界 Y` |
 
 Rules:
 
-- Show the reading that changed the request, and the reading that came back empty when its emptiness was load-bearing. Do not narrate every tool call; the visible reasoning is one screen of evidence, not a transcript.
-- A reading that arrives after the echo-back is shown with the next question: what was read, and what it changes.
-- A fact that suppressed a question is still shown. Silence about a fact reads as never having read it.
-- An inference is labelled as inference and never folded into the facts line.
-- An unknown is stated as something the user must fill, not as a rhetorical question and not as a silent default.
-- A wrong term or a misremembered premise is stated outright: the user's words, the project fact, the conflict, and which one governs. Never silently adopt a wrong premise to avoid friction, and never silently override it either — say which one you are using and why.
-- When the rest of the picture is confirmed, do not close on what is still unknown. Put every unresolved unknown that changes scope or acceptance, and every unresolved premise conflict, to the user as a direct fill-in request. When nothing remains, say so in one line.
-
-This section carries the evidence behind the request record. It is not a design review, a plan, or a log of actions.
+- Show readings that changed the request (and empty results that ruled out an approach); skip tool-by-tool narration. Later readings arrive with the next question and what they change. Facts that suppressed a question stay visible.
+- Never silently adopt a wrong premise to avoid friction, and never silently override it either — state which governs and why.
+- Put every unresolved unknown that changes scope or acceptance, and every unresolved premise conflict, to the user as a direct fill-in request. Omit labels that are empty; keep the three restatement points.
 
 ## Multi-Angle Checklist
 
-Use the angles relevant to the depth hint. For `deep`, walk every angle and state the result. At other depths, report findings that change the decision and any significant negative result that rules out a risk:
+Use the angles relevant to the SKILL depth hint: for `compact`, run a quick mental pass and report only decision-changing findings; for `deep`, report each angle briefly.
 
 | Angle | Ask yourself |
 |---|---|
@@ -107,27 +60,11 @@ Derive it from Goal, Scope, Acceptance, and the multi-angle findings. A behavior
 
 ## Problem-Space Recommendation
 
-Expected on every request, not only when asked:
-
-- naming gaps, contradictions, risks, and missing stakeholders in the user's request;
-- offering directions the user has not considered, each with trade-offs;
-- recommending one direction with its rationale;
-- recording rejected directions and why they were dropped.
-
-When technical feasibility, reuse, or risk affects the request, apply matching specialist findings and make a provisional recommendation. For example, an existing scheduler may cover retry needs, so the user can decide whether a different retry guarantee is required. Leave the design contract and implementation steps to the selected branch.
-
-Recommendations are disposable conversation material that helps the user decide what they want; they never commit the project to a design.
+Apply `Problem-Space Recommendation` in `skills/devflow-brainstorm/SKILL.md`. When feasibility, reuse, or risk affects the request, use matching specialist findings for a provisional recommendation (for example an existing scheduler covers retry needs, so the user decides whether a stronger guarantee is required). Recommendations are disposable material for the user's decision, never a committed design.
 
 ## Understanding Revision Rule
 
-When a user correction changes the goal, scope, exclusions, constraints, acceptance, terminology, actor, or a load-bearing assumption, it interrupts the current clarification chain:
-
-1. stop the pending question;
-2. update facts, inferences, unknowns, and premise conflicts;
-3. send a complete corrected Semantic Echo-Back; and
-4. wait for confirmation before asking another question or producing `Confirmed request`.
-
-A correction that changes none of those may receive a direct one-line acknowledgement, but it must not be treated as a confirmed request. Do not silently absorb a correction into a later question or the summary.
+Follow `Understanding Revision Rule` in `skills/devflow-brainstorm/SKILL.md` step by step (stop pending question or branch, update facts/assumptions, re-echo with new gaps and permission conflicts, wait for explicit confirmation). A material correction or scope-expanding A/B/C reply invalidates the prior depth choice; minor wording changes get a one-line acknowledgement and are never silently merged.
 
 ## One-Question Discipline
 
@@ -154,7 +91,7 @@ After every answer, compare it with confirmed facts and the current request. An 
 
 Do not ask for an answer that project facts establish. Do not ask a later-category question while an earlier qualifying category remains unclear. Use the user's language; avoid unexplained technical terms.
 
-When using the structured tool, give 2-4 concrete options that represent realistic answers, keep the recommended answer visible, and never replace the answer with a generic Yes/No unless the question is genuinely binary.
+When using the structured tool, give 2-4 concrete options that represent realistic answers, keep the recommended answer visible, and never replace the answer with a generic Yes/No unless the question is genuinely binary. If the tool is cancelled, errors, returns empty, or tells you to continue with reasonable assumptions (non-interactive host), that is not a user answer: never invent an answer or scope assumption, output that single question once as text with its recommended answer visible, and stop for the user (never re-print a second copy of the question).
 
 ## Ambiguity Signals
 
@@ -173,30 +110,11 @@ Treat these as a need to clarify rather than infer:
 
 ## Fixed Summary
 
-When no clarification blocker remains, present this request record with the A/B/C gate:
+Render `Fixed Output Contract` in `skills/devflow-brainstorm/SKILL.md` verbatim — that block alone owns the field list. Field-content judgment:
 
-```text
-Confirmed request:
-- Goal: <user outcome>
-- Scope: <included behavior and surfaces>
-- Out of scope: <explicit exclusions>
-- Constraints: <must-not-change conditions, or none>
-- Acceptance: <observable proof of success>
-- Required behaviors: <B1..Bn observable outcomes, or none — reason>
-- Invariants: <conditions that must always hold, or none>
-- Edge/failure cases: <inputs, actors, or states that must be handled, or none>
-- Identified gaps/risks: <holes, risks, and blind spots surfaced during exploration, or none>
-- Directions considered: <directions discussed with trade-offs, including rejected ones, or none>
-- Recommended direction: <recommendation and rationale, or none>
-- Open questions: <none or unresolved blocker>
-- Status: clarified
-```
-
-This summary is the factual basis downstream skills — starting with `devflow-spec` — build on; record findings faithfully. It carries no implementation plan, solution-space design, lifecycle route, or handoff.
-
-## A/B/C Gate
-
-After the fixed summary, recommend a depth with a reason and present A, B, and C. Wait for the user's explicit choice. Record the selected `Depth` with the branch input: A starts Spec and B/C start Cut. A missing or changed depth returns facts to Core.
+- Write `none — <reason>` for empty `Invariants` or `Edge/failure cases`; do not invent behaviors or angles. Unconfirmed behaviors go to `Open questions`, never silently dropped.
+- Keep standing premise conflicts that affect scope/acceptance in `Open questions` and record non-blocking gaps in `Identified gaps/risks`.
+- Follow immediately with `A/B/C Gate` from `SKILL.md` after `Status: clarified` (clear requests already combined them per `Clarification Process` step 6).
 
 ## Anti-Rationalization
 
@@ -211,18 +129,12 @@ After the fixed summary, recommend a depth with a reason and present A, B, and C
 | "Clarification should pick the next skill." | The summary does not choose. Brainstorm presents A/B/C and starts only the user's selected branch. |
 | "A design or document belongs in the summary." | Record the request and exploration findings only. |
 | "The request looks simple, so the checklist can be skipped." | Check the angles implied by the depth and report decision-relevant findings. |
-| "The user wants speed, so skip approval." | Combine confirmations only when allowed. Wait for the user's depth choice. |
+| "The user wants speed, so skip approval." | Combine only under SKILL `Clarification Process` rules; always wait for the user's A/B/C choice. |
 
 ## Verification
 
-- [ ] Semantic Echo-Back included all fields, with `none` where a field had no content.
-- [ ] Each load-bearing fact was shown with its source, and each inference was labelled as inference.
-- [ ] Unknowns were stated as fill-in requests, and unresolved premise conflicts were put to the user before the summary.
-- [ ] The echo-back was confirmed separately when required, or with explicit depth selection.
-- [ ] Questions were one at a time, fact-backed, and each used the `Question / Recommended answer / Why now` shape.
-- [ ] Exploration fit the depth hint and material findings reached the summary.
-- [ ] Technical recommendations cite relevant evidence and stay provisional.
-- [ ] Changed understanding was re-echoed and confirmed before proceeding.
-- [ ] `Confirmed request` includes every fixed field, followed by an explicit A/B/C user gate.
-- [ ] The summary contains no design, route, handoff, documentation, recovery, or implementation instruction.
-- [ ] Structured question tool used for every question when the host provides one, with 2-4 concrete options and an Other field.
+Apply `Verification` in `skills/devflow-brainstorm/SKILL.md` plus these judgment checks:
+
+- [ ] Non-empty `Visible Reasoning` items were shown with sources and labelled inferences; empty evidence labels omitted, no separate echo-back ask when combined.
+- [ ] Unknowns and premise conflicts went to the user as fill-ins; questions used One-Question Discipline and the structured tool when available (2-4 options plus Other).
+- [ ] Material revisions re-echoed and re-confirmed before a new summary or branch; summary rendered from SKILL's `Fixed Output Contract` with no design or handoff content.

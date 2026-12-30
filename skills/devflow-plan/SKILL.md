@@ -109,39 +109,13 @@ Keep one task understandable on its own. Do not use cross-task shorthand, generi
 
 Plan generation does not repeat Cut, perform Build or Prove, prescribe independent review, test-first workflow, version-control task steps, or execute automatically. It converts `CUT_PASS` into a slim construction checklist plus a Progress record. The checker validates static structure; it does not judge architecture or lifecycle state. The v2 contract applies to new plans only; legacy plans keep the old validation rules and are never migrated or rewritten.
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "The implementation can fill in the details." | A task must already name files, contracts, steps, acceptance, and proof. |
-| "A task can refer to the previous task." | Repeat the needed detail; each task is reviewable alone. |
-| "Every task needs a test file." | Name a test only when its behavior needs one; do not prescribe test-first workflow. |
-| "The checker proves the architecture." | It proves structure only; the author must review scope and design consistency. |
-| "The plan is approved, so Cut can be skipped." | Plan generation requires an existing `CUT_PASS`; it cannot replace the earlier reuse and scope decision. |
-| "The task details can broaden the solution." | If a task exceeds the Cut Decision, return the scope-drift facts to `devflow-core`; do not directly enter Build. |
-| "Two results can share one task when they ship together." | Two independently verifiable results are two delivery units; split the task or reduce `Acceptance` to one observable result. |
-| "A different session or model will figure out the how." | If the mechanism cannot be inferred from the task's named anchors, `Change` must carry the smallest runnable mechanics; otherwise the handoff stalls. |
-| "The recon line can just name the file I read." | A read self-report is indistinguishable from a fabricated one. Record the command and the output it produced. |
-| "Pointing at the anchor is enough evidence." | An existing path proves presence, not use. Level 2 requires a real copy from the source artifact. |
-
 ## Verification
 
 Before leaving this skill, confirm:
 
-- [ ] `Cut` is one line with 做 / 不做 / 复用 / 验证 and a non-empty `Rejected`.
-- [ ] `External Skills` carries Cut entries and Plan matches; applicable checks appear in task `Acceptance`/`Verify`.
-- [ ] Execution mode was asked at approval and recorded; a subagent mode added the `Interfaces` blocks and re-ran the checker.
-- [ ] Plan header `Status` and the `docs/plans/INDEX.md` row both read `approved` on approval.
-- [ ] Approved design or saved spec is cited as optional `Source`.
-- [ ] Header, tasks, and `## Progress` match the v2 contract; each task has six fields and no legacy field.
-- [ ] Every task is independently understandable and has no unresolved or vague placeholder.
-- [ ] Each task is exactly one delivery unit: no `；`/`;`-joined `Acceptance`, and a mirrored rule was not split per file.
-- [ ] Every task is executable by a different session or model from its six fields plus named anchors: a non-inferable mechanism carries the smallest runnable mechanics.
-- [ ] Progress row count equals task count; every `done` row carries evidence.
-- [ ] The checker passed when available.
-- [ ] The user reviewed the written plan.
-- [ ] Every evidence item is Level 1 (re-runnable command plus its output) or Level 2 (a real copy from an existing artifact); no prose-only assertion carries a requirement.
-- [ ] `## Recon` lines pair a command with the output it produced, or write `none` with a reason.
-- [ ] Every `Not doing` clause traces to the Source Non-goals or the Cut line, with the Cut line winning on conflict.
-- [ ] `Interfaces` is present exactly when `Execution mode` is `single-subagent` or `fan-out`.
-- [ ] An approved A/B Plan entered `devflow-build`; any scope-drift facts returned to `devflow-core`.
+- [ ] Header `Cut` is one line with 做 / 不做 / 复用 / 验证 and non-empty `Rejected`; `Source` cites approved design or saved spec; header `Status` and `docs/plans/INDEX.md` row read `approved` on approval.
+- [ ] Header, tasks, and `## Progress` pass the v2 contract: `Six fields per task`, exactly `one delivery unit` per task (`Acceptance` = `one observable result`, no `；`/`;` join), `Interfaces` only under `single-subagent`/`fan-out`, no legacy fields.
+- [ ] Every task stands alone from named anchors (non-inferable mechanism has smallest runnable mechanics in `Change`), carries executable `Verify`, and keeps scope within `Cut` (`Not doing` traced, scope-drift facts returned to `devflow-core`).
+- [ ] `## Recon` pairs each command with its real output (or `none` plus reason), evidence is Level 1/2, every B ID maps in Coverage, and `External Skills` entries land in task `Acceptance`/`Verify`.
+- [ ] Execution mode is recorded and Progress row count equals task count (`done` rows carry evidence); `node scripts/devflow-plan.js` passed when available, user reviewed the plan, and approved A/B Plan entered `devflow-build`.
+

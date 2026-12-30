@@ -16,7 +16,7 @@ node ~/.codex/scripts/devflow-review.js <plan-or-diff-file>
 node ~/.claude/scripts/devflow-review.js <plan-or-diff-file>
 ```
 
-Use the script output as the gate presence report before writing detailed findings.
+Use the script output as the gate evidence report before writing detailed findings. Each of the six machine-checked gates must state concrete evidence after its label (or on following non-heading lines); bare headings or placeholders such as `none` or `ok` fail with exit 1.
 
 Check:
 - Reuse Check: existing helpers, patterns, standard library, native platform, installed dependencies

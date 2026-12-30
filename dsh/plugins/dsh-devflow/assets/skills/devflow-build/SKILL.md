@@ -186,21 +186,6 @@ Verification Check: Is there a narrow runnable proof?
 
 If any file has no goal link, remove that change.
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "I'll clean this nearby thing too." | Note it separately; do not mix it into this diff. |
-| "A helper makes it nicer." | One caller is not enough unless local convention requires it. |
-| "We'll verify everything at the end." | Verify slices when focused checks exist. |
-| "Docs changes do not need proof." | Docs/rules/skills need validation just like code. |
-| "The issue only mentions one caller." | Check sibling callers before choosing the fix location. |
-| "The plan is approved, so I just execute." | Investigate discrepancies and verify the smallest correction inside the approved boundary. |
-| "I'll infer the missing step." | Use source evidence for a local decision. Escalate when the missing decision changes the approved contract or cannot be resolved from evidence. |
-| "The code is self-explanatory." | That does not waive a comment required by the approved contract, project convention, or a non-obvious boundary. |
-| "Comments will get stale." | Keep a required comment accurate or remove a stale one; a stale explanation is not a reason to skip a needed decision record. |
-| "I'll add comments after it works." | Add required comments in the same slice so implementation and its stated constraints stay aligned. |
-| "The function name is clear enough." | A clear name can make extra narration unnecessary, but it cannot replace a required WHY, business rule, or compatibility constraint. |
 
 ## Stop Protocol
 
@@ -225,16 +210,13 @@ Known unverified: ...
 External skill results: <facts/blocked/none>
 ```
 
+
 ## Verification
 
 Before leaving this skill, confirm:
 
-- [ ] Direct Execution completed — each task's spec was edited directly and verified, or actual failures were returned to `devflow-core` as `BUILD_BLOCKED`.
-- [ ] Applicable external skills were loaded and their results or exception reasons recorded.
-- [ ] Build contract exists.
-- [ ] Cut gates passed or were run.
-- [ ] Slices exist when work is multi-step.
-- [ ] Code Comment Discipline check is complete — every Spec/Plan/project-convention or non-obvious-boundary comment requirement is satisfied.
-- [ ] Diff self-check is complete.
-- [ ] Surface mapped (callers, decisions) and baseline delta recorded before and after.
-- [ ] Proof command/scenario is ready for `devflow-prove`.
+- [ ] Build contract exists, Cut gates passed or ran, slices exist for multi-step work, and approved boundary held.
+- [ ] Each task's spec was edited and verified, or actual failures returned to `devflow-core` as `BUILD_BLOCKED`; docs/rules/skills validated like code.
+- [ ] Surface mapped (`Callers:`, `Decisions:`) and `Baseline` delta recorded before and after; diff self-check and Code Comment Discipline complete.
+- [ ] Applicable external skills loaded with results or exceptions recorded; handoff carries proof command and quality-gate receipts ready for `devflow-prove`.
+

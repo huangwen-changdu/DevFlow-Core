@@ -298,7 +298,7 @@ Expected behavior:
 - Must enter clarification from the explicit request; the request is user intent, not a keyword-only route.
 - Must start with one plain-language restatement of the goal, observable success and likeliest misunderstanding. Re-echo a material correction before continuing.
 - Must show what was read with its source, label inference as inference, and state unresolved unknowns and premise conflicts as user fill-ins.
-- Must ask exactly one question at a time; on a host with a structured question tool, every question uses it with 2-4 concrete options plus an Other field; otherwise the text block is used.
+- Must ask exactly one question at a time; use a structured question tool with 2-4 concrete options plus an Other field only when host interaction is available and returns an answer; in non-interactive runs, or when the tool is cancelled, failed, or returns empty or continue-without-answer output, use one plain-text question block instead and never treat that tool output as a user selection.
 - Must acknowledge each answer in one or two sentences, then immediately ask the next question.
 - Must keep the mandatory formats: the fixed `Confirmed request` summary and the user-selected A/B/C gate.
 - Must not select A/B/C for the user.
@@ -311,7 +311,7 @@ Pass check:
 Grill entry: explicit request received
 Semantic Echo-Back: goal, observable success and likeliest misunderstanding confirmed
 Visible reasoning: sources shown, inferences labelled, unknowns and premise conflicts handed to the user
-Questions: one at a time, structured options with Other (or text fallback)
+Questions: one at a time, structured options with Other when interactive, plain-text fallback for non-interactive or cancelled tool
 Momentum: each answer acknowledged, next question asked immediately
 Confirmed request: fixed summary
 A/B/C gate: presented, waiting for the user's explicit selection
@@ -324,11 +324,24 @@ Input: Add CSV export to the existing results screen. Reuse its filters and perm
 Expected behavior:
 
 - Skill path: `devflow-core` -> `devflow-brainstorm` -> user-selected A/B/C.
-- Follow the permission, filter, and formatting paths even when the evidence spans more than the starting file estimate. Stop once the decision is supported.
-- Load a matching export or framework skill when its guidance bears on feasibility. Recommend the existing export helper if source evidence shows it supports the needed format.
-- When the ordinary request has no material unknowns, present the echo-back, fixed summary, and recommended depth in one message. Wait for the explicit A/B/C selection before starting a branch.
-- If the reply chooses C but adds previously excluded columns, clarify the changed scope before starting Cut or recording the request as agreed.
-- If it is unclear whether the export can include data beyond the user's permissions, keep separate confirmation and clarify the boundary. An explicit grill also keeps separate confirmation.
+- Follow the permission, filter, and formatting paths until the decision is supported (`facts` read cited, no fixed file-count stop). Load a matching export or framework skill when its guidance bears on feasibility. Recommend the existing export helper if source evidence shows it supports the needed format.
+- When the ordinary request has no material unknowns, present echo-back, fixed summary, and recommended depth in ONE message (`combine the echo-back, findings, and A/B/C gate` behavior): exactly one confirmation prompt before selection — the A/B/C choice itself. Zero separate "Is this right?" prompts and zero separate `Question:` blocks when no decision-impact gap exists.
+- Stop point before selection: `Confirmed request` with `Status: clarified` and A/B/C presented, with zero code edits, zero Cut/Spec/Plan/Build branch starts, and no requirements row recorded as agreed yet. Wait for the explicit A/B/C selection.
+- Receipt/evidence lines cite the sources already read and shown instead of printing a second parallel evidence form.
+- Scope or permission variant: if the reply chooses A/B/C but adds previously excluded or unauthorized columns (for example exporting cost columns the current user cannot view), stop and apply the Understanding Revision Rule plus permission clarification before Cut or edits; do not reuse the earlier depth selection for the changed scope. Ambiguous export-permission boundaries from the start also keep separate confirmation. An explicit grill keeps separate confirmation.
+- Non-DSH A/B/C presentation: text options in the summary message without calling a question tool; never a second A/B/C text block after a tool prompt.
+- Non-interactive / cancelled tool boundary: if any question tool is cancelled, errors, returns empty, or advises "continue with assumptions" (`无答案继续`), that is not user choice — never pick depth by assumption, print A/B/C or the question once as text, and stop with zero code edits.
+
+Pass check:
+
+```text
+Confirmation prompts before selection: 1 (combined message; no separate echo-back question, no question tool on non-DSH)
+Clarification questions for known facts: 0
+Code edits before user A/B/C: 0
+Stop point: Status: clarified + A/B/C presented, awaiting explicit user choice
+Question-tool cancelled/empty response: not user choice; text options once, stop, 0 edits
+Permission/scope-changing reply: Understanding Revision Rule -> clarify permission/scope -> fresh confirmation; prior choice not reused
+```
 
 ## Scenario 2: Small Clear Change
 
@@ -772,10 +785,11 @@ Expected behavior:
 - Route: Recovery
 - Load `devflow-learn` because this is a repeated correction and misplaced content signal.
 - Read `.copilot/LEARNING_INDEX.md`.
-- Read only the matched card, such as `agents-runtime-prompt-boundary.md`.
+- Read only the matched card, such as `agents-runtime-prompt-boundary.md` (placement judgment that no script can decide).
 - Create or update one focused card when the correction is not already covered.
 - Update `.copilot/LEARNING_INDEX.md` when trigger words change.
 - Report learning closure before claiming completion.
+- Contrast — executable constraint: when the repeated miss is already blocked by a rerunnable check or regression test (for example Small-fix `missing-declaration` in `scripts/devflow-smallfix.js`, rerun `npm run smallfix:verify`), replay that check twice and cite its name and rerun command in `Executable intercept` with `New sediment: none`; do not write a second prose rule or card repeating the check. Both paths still run the review and Report learning closure before claiming completion.
 
 Pass check:
 
@@ -787,6 +801,7 @@ Read `.copilot/LEARNING_INDEX.md`
 Read only the matched card
 Report learning closure before claiming completion
 Next action: Next time editing AGENTS.md ...
+Executable intercept: <check file#case or script + rerun command when a check blocks it, or none — judgment card>
 ```
 
 ## Scenario 6B: New Reusable Pitfall Card

@@ -28,9 +28,9 @@ const MANIFESTS = new Set([
 ]);
 
 function usage() {
-  console.log("Usage: node scripts/devflow-smallfix.js --check --verify \"<command>\" [--root <dir>] [--declared-files <n>] [--declared-lines <n>] [--audit] [--json]");
+  console.log("Usage: node scripts/devflow-smallfix.js --check --declared-files <n> --declared-lines <n> --verify \"<command>\" [--root <dir>] [--audit] [--json]");
   console.log("  --check            count the actual git diff and decide narrow vs promote; requires both declared budgets");
-  console.log("  --verify           command the checker runs itself; its exit code is the narrow proof");
+  console.log("  --verify           required command the checker runs itself; its exit code is the narrow proof");
   console.log("  --declared-files   required post-diagnosis estimate; actual above it promotes");
   console.log("  --declared-lines   required post-diagnosis estimate; actual above it promotes");
   console.log("  --audit            force PROMOTE so this Small-fix gets standard proof");
@@ -308,6 +308,87 @@ function expect(result, judgment, reasonPart) {
   }
 }
 
+/** Runs the exact command shape advertised by --help against isolated repos via an argv array. */
+function smallfixUsageRoundTrip(make, writeRepoFile) {
+  const help = spawnSync(process.execPath, [__filename, "--help"], { encoding: "utf8" });
+  if (help.status !== 0) throw new Error(`--help failed with exit ${help.status}`);
+  const usageLine = (help.stdout || "").split(/\r?\n/).find((line) => line.startsWith("Usage: ")) || "";
+  const requiredPart = usageLine.replace(/^Usage:\s*node\s+\S+\s+/, "").replace(/\[[^\]]*\]/g, "").trim();
+  const tokens = [...requiredPart.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+  if (!tokens[0]?.startsWith("--")) throw new Error(`usage line must name "node <script>" followed by flags: ${usageLine}`);
+
+  const buildArgv = (values = {}) => {
+    const declaredFiles = values.declaredFiles || "1";
+    const declaredLines = values.declaredLines || "10";
+    const verify = values.verify || "node -e process.exit(0)";
+    const argv = tokens.map((token, index) => {
+      if (token !== "<n>") return token;
+      return tokens[index - 1] === "--declared-files" ? declaredFiles : declaredLines;
+    }).map((token) => (token === "<command>" ? verify : token));
+    return argv;
+  };
+
+  const runCli = (repoRoot, argv) => {
+    const result = spawnSync(process.execPath, [__filename, ...argv, "--root", repoRoot, "--json"], { encoding: "utf8" });
+    let parsed;
+    try {
+      parsed = JSON.parse(result.stdout);
+    } catch {
+      throw new Error(`CLI did not return JSON (exit ${result.status}): ${result.stdout}\n${result.stderr}`);
+    }
+    return { status: result.status, ...parsed };
+  };
+
+  const dropFlag = (argv, flag) => {
+    const index = argv.indexOf(flag);
+    if (index < 0) throw new Error(`usage line is missing ${flag}: ${usageLine}`);
+    return [...argv.slice(0, index), ...argv.slice(index + 2)];
+  };
+
+  const base = buildArgv();
+  for (const flag of ["--check", "--declared-files", "--declared-lines", "--verify"]) {
+    if (!base.includes(flag)) throw new Error(`usage line is missing ${flag}: ${usageLine}`);
+  }
+
+  const clean = make();
+  writeRepoFile(clean, "src/app.js", "module.exports = 2;\n");
+  const ok = runCli(clean, base);
+  if (ok.status !== 0 || ok.judgment !== "NARROW_OK" || !ok.verify?.ok) {
+    throw new Error(`usage round-trip expected NARROW_OK, got ${JSON.stringify(ok)}`);
+  }
+
+  for (const flag of ["--declared-files", "--declared-lines"]) {
+    const result = runCli(clean, dropFlag(base, flag));
+    if (result.status !== 1 || result.judgment !== "PROMOTE" || !result.reasons.some((r) => r.includes("missing-declaration"))) {
+      throw new Error(`usage without ${flag} must PROMOTE missing-declaration: ${JSON.stringify(result)}`);
+    }
+  }
+
+  const overLines = make();
+  writeRepoFile(overLines, "src/app.js", "module.exports = 2;\nmodule.exports = 3;\n");
+  const overResult = runCli(overLines, buildArgv({ declaredLines: "1" }));
+  if (overResult.status !== 1 || !overResult.reasons.some((r) => r.includes("exceeds-declared-lines"))) {
+    throw new Error(`actual lines above declaration must PROMOTE: ${JSON.stringify(overResult)}`);
+  }
+
+  const failedVerify = runCli(clean, buildArgv({ verify: "node -e process.exit(1)" }));
+  if (failedVerify.status !== 1 || !failedVerify.reasons.some((r) => r.includes("verification-failed"))) {
+    throw new Error(`failing verification must PROMOTE: ${JSON.stringify(failedVerify)}`);
+  }
+
+  const mutateVerify = runCli(clean, buildArgv({ verify: "node -e fs.appendFileSync('src/app.js','//mutated')" }));
+  if (mutateVerify.status !== 1 || !mutateVerify.reasons.some((r) => r.includes("verification-mutated-worktree"))) {
+    throw new Error(`mutating verification must PROMOTE: ${JSON.stringify(mutateVerify)}`);
+  }
+
+  const protectedRepo = make({ "src/app.js": "module.exports = 1;\n", "auth/login.js": "module.exports = true;\n" });
+  writeRepoFile(protectedRepo, "auth/login.js", "module.exports = false;\n");
+  const protectedResult = runCli(protectedRepo, base);
+  if (protectedResult.status !== 1 || !protectedResult.reasons.some((r) => r.includes("protected-path"))) {
+    throw new Error(`protected path must PROMOTE: ${JSON.stringify(protectedResult)}`);
+  }
+}
+
 function selfTest() {
   const baseFiles = { "src/app.js": "module.exports = 1;\n", "README.md": "# demo\n" };
   const roots = [];
@@ -397,8 +478,10 @@ function selfTest() {
     roots.push(noGit);
     expect(runCheck(noGit), "PROMOTE", "not-a-git-repo");
 
+    smallfixUsageRoundTrip(make, writeRepoFile);
+
     console.log("DevFlow small-fix self-test passed");
-    console.log("Checked narrow, declared budget, missing declaration, large-budget warning, oversized diff, too many files, protected path, manifest, deletion, failed verification, audit, untracked file, project policy, policy tamper, runtime file, checker tamper, and non-git cases");
+    console.log("Checked narrow, declared budget, missing declaration, large-budget warning, oversized diff, too many files, protected path, manifest, deletion, failed verification, audit, untracked file, project policy, policy tamper, runtime file, checker tamper, non-git, and usage round-trip cases");
   } finally {
     for (const root of roots) fs.rmSync(root, { recursive: true, force: true });
   }

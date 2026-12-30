@@ -66,30 +66,12 @@ Review: unresolved-marker scan <pass/fail>; consistency <pass/fail>; scope <pass
 Next: approved A-branch Spec -> `devflow-cut`; non-success facts -> `devflow-core`
 ```
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "A plan is enough." | If requirements can drift across tasks, write the spec first. |
-| "The spec can be vague; the plan will decide." | Vague specs create wrong plans. Resolve or mark the question before planning. |
-| "Brainstorm already chose the approach." | Brainstorm confirms what the user wants; Spec compares how to satisfy it and records the design contract. |
-| "The user approved the spec, so Core must route it." | An approved A-branch Spec has one successor and directly enters Cut; exceptions still return Core facts. |
-| "This belongs in docs/features." | `docs/features/` is product ledger memory, not a generated implementation spec. |
-| "The user said implement, so skip approval." | Implementation requests still need the lightest useful design/spec source before Build. |
-| "Code Documentation is unnecessary, the code is self-explanatory." | Record the actual decision: `none — trivial change` is valid only when no project convention, public boundary, or non-obvious WHY needs preservation. |
-| "Comments will get stale." | Keep required documentation accurate; stale wording is not a reason to omit a needed contract or decision record. |
-| "I'll add comments later." | Name required documentation in the Spec so Plan and Build can verify it with the implementation. |
-
 ## Verification
 
 Before leaving this skill, confirm:
 
-- [ ] Spec scope was named.
-- [ ] Real options, trade-offs, and the chosen approach are recorded in the design contract.
-- [ ] Required sections exist, including Code Documentation.
-- [ ] Spec landed under the current project's `docs/specs/YYYY-MM-DD-<short-kebab-name>.md` path or a documented target-project specs path.
-- [ ] Unresolved-marker, consistency, scope, and design checks ran.
-- [ ] Code Documentation section names triggered documentation requirements and locations (or explicitly states "none — trivial change").
-- [ ] `scripts/devflow-spec.js` ran when available.
-- [ ] User reviewed and approved the design contract and written spec.
-- [ ] An approved A-branch Spec entered `devflow-cut`; any non-success facts returned to `devflow-core`.
+- [ ] Spec landed under `docs/specs/YYYY-MM-DD-<short-kebab-name>.md` (or documented target path) with all required English-header sections including `Code Documentation` (`none — trivial change` only when no convention/boundary/WHY applies).
+- [ ] `Approach` records compared options, trade-offs, chosen design, and why rejected options fail; `Requirements` copy baseline B IDs unchanged.
+- [ ] Self-review (unresolved markers, consistency, scope, design) and `scripts/devflow-spec.js` (when available) passed.
+- [ ] User approved the spec: `docs/requirements.md` row advanced to `designed`, approved A-branch Spec entered `devflow-cut`, non-success facts returned to `devflow-core`.
+

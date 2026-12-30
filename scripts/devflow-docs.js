@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 
 // 文档地图与项目骨架：`--init` 生成 docs/INDEX.md、PROGRESS.md、标准命令入口和就近的层文档；
 // `--check` 保证每个根文档与 spec 已登记、每条登记路径真实存在。
@@ -639,6 +640,106 @@ function appendHotfix(root, options) {
   return { rel: rel.replaceAll("\\", "/"), row, created, dryRun: false };
 }
 
+/** Proves --hotfix owns missing-header creation, escaping, dry-run, missing-test refusal, and byte-preserved appends. */
+function hotfixWriterCoverage() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "devflow-docs-hotfix-"));
+  try {
+    const target = path.join(tmp, "docs", "hotfix-log.md");
+    fs.mkdirSync(path.join(tmp, "tests"), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "tests", "a.test.js"), "require('node:test')('a', () => {});\n", "utf8");
+
+    const cli = (extra) => spawnSync(process.execPath, [__filename, "--hotfix", "--root", tmp, "--json", ...extra], { encoding: "utf8" });
+    const validArgs = (over = {}) => [
+      "--symptom", over.symptom || "null crash",
+      "--cause", over.cause || "missing guard",
+      "--files", over.files || "src/a.js",
+      "--test", over.test || "tests/a.test.js#case | pipe",
+      "--verify", over.verify || "node --test tests/a.test.js"
+    ];
+
+    const missingTest = cli(["--symptom", "x", "--cause", "y", "--files", "z", "--test", "tests/missing.js#case", "--verify", "npm test"]);
+    if (missingTest.status !== 1 || fs.existsSync(target)) {
+      throw new Error("missing regression file must exit 1 and leave hotfix-log.md uncreated");
+    }
+
+    const dry = cli([...validArgs(), "--dry-run"]);
+    if (dry.status !== 0 || fs.existsSync(target)) {
+      throw new Error("--hotfix --dry-run on a missing ledger must exit 0 without writing the file");
+    }
+
+    const first = cli([
+      "--date", "2026-01-03",
+      "--symptom", "crash | on null",
+      "--cause", "missing guard",
+      "--files", "src/a.js",
+      "--test", "tests/a.test.js#case | pipe",
+      "--verify", "node --test tests/a.test.js"
+    ]);
+    if (first.status !== 0) throw new Error(`first --hotfix failed: ${first.stderr}`);
+    const afterFirst = fs.readFileSync(target, "utf8");
+    const headerCount = (s) => s.split("| 日期 | 症状 | 根因 | 改动点").length - 1;
+    const dataRows = (s) => s.split(/\r?\n/).filter((l) => l.startsWith("| ") && !l.startsWith("| 日期")).length;
+    if (!afterFirst.startsWith(HOTFIX_LOG_SKELETON) || headerCount(afterFirst) !== 1 || dataRows(afterFirst) !== 1) {
+      throw new Error("first --hotfix on missing ledger must create one standard header and one row");
+    }
+    if (!afterFirst.includes("crash \\| on null") || !afterFirst.includes("tests/a.test.js#case \\| pipe")) {
+      throw new Error("--hotfix must escape pipe characters inside cells");
+    }
+
+    const second = cli([...validArgs({ symptom: "second | symptom", cause: "second cause" }), "--date", "2026-01-04"]);
+    if (second.status !== 0) throw new Error(`second --hotfix failed: ${second.stderr}`);
+    const afterSecond = fs.readFileSync(target, "utf8");
+    if (!afterSecond.startsWith(afterFirst) || headerCount(afterSecond) !== 1 || dataRows(afterSecond) !== 2) {
+      throw new Error("second --hotfix must preserve earlier bytes and append one row under one header");
+    }
+
+    const dryExisting = cli([...validArgs({ symptom: "preview only" }), "--dry-run"]);
+    if (dryExisting.status !== 0 || fs.readFileSync(target, "utf8") !== afterSecond) {
+      throw new Error("dry-run against an existing ledger must leave its bytes unchanged");
+    }
+    const missingOnExisting = cli(["--symptom", "x", "--cause", "y", "--files", "z", "--test", "tests/missing.js#case", "--verify", "npm test"]);
+    if (missingOnExisting.status !== 1 || fs.readFileSync(target, "utf8") !== afterSecond) {
+      throw new Error("missing test file against an existing ledger must exit 1 without changing its bytes");
+    }
+
+    const badHeader = path.join(tmp, "bad-header");
+    fs.mkdirSync(path.join(badHeader, "docs"), { recursive: true });
+    fs.writeFileSync(path.join(badHeader, "tests.js"), "x", "utf8");
+    const badFile = path.join(badHeader, "docs", "hotfix-log.md");
+    fs.writeFileSync(badFile, "# custom\n", "utf8");
+    let rejected = false;
+    try {
+      appendHotfix(badHeader, { symptom: "s", cause: "c", files: "f", test: "tests.js#c", verify: "v" });
+    } catch {
+      rejected = true;
+    }
+    if (!rejected || fs.readFileSync(badFile, "utf8") !== "# custom\n") {
+      throw new Error("non-standard existing header must be refused without modification");
+    }
+
+    // No-script path: an agent writes hotfix-log-template.md verbatim, then appends one compatible row.
+    const templatePath = path.join(__dirname, "..", "skills", "devflow-learn", "references", "hotfix-log-template.md");
+    const template = fs.readFileSync(templatePath, "utf8");
+    if (template !== HOTFIX_LOG_SKELETON) {
+      throw new Error("skills/devflow-learn/references/hotfix-log-template.md must equal HOTFIX_LOG_SKELETON byte for byte");
+    }
+    const noScript = path.join(tmp, "no-script");
+    fs.mkdirSync(path.join(noScript, "docs"), { recursive: true });
+    fs.writeFileSync(path.join(noScript, "tests.js"), "x", "utf8");
+    const fallbackLedger = path.join(noScript, "docs", "hotfix-log.md");
+    fs.writeFileSync(fallbackLedger, template, "utf8");
+    const fallbackRow = `| ${["2026-01-05", "s | one", "c", "f", "m", "-", "用例 tests.js#c · node --test tests.js", "no"].map(hotfixCell).join(" | ")} |`;
+    fs.appendFileSync(fallbackLedger, `${fallbackRow}\n`, "utf8");
+    const appendedAfterFallback = fs.readFileSync(fallbackLedger, "utf8");
+    appendHotfix(noScript, { date: "2026-01-06", symptom: "s2", cause: "c2", files: "f2", test: "tests.js#c2", verify: "v2" });
+    if (!fs.readFileSync(fallbackLedger, "utf8").startsWith(appendedAfterFallback)) {
+      throw new Error("writer must accept a fallback-created ledger and preserve its rows");
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 function selfTest() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "devflow-docs-"));
   fs.mkdirSync(path.join(tmp, "docs", "specs"), { recursive: true });
@@ -742,8 +843,10 @@ function selfTest() {
     throw new Error("self-test expected a missing registered file to fail");
   }
 
+  hotfixWriterCoverage();
+
   console.log("DevFlow docs self-test passed");
-  console.log("Checked init, ledger creation, record rules, generated skeletons, dry-run, existing-map behavior, coverage failure, and dangling-path failure");
+  console.log("Checked init, ledger creation, record rules, generated skeletons, dry-run, existing-map behavior, hotfix writer coverage, coverage failure, and dangling-path failure");
 }
 
 function main() {
@@ -845,4 +948,8 @@ function main() {
   }
 }
 
-process.exitCode = main();
+module.exports = { HOTFIX_LOG_SKELETON, appendHotfix };
+
+if (require.main === module) {
+  process.exitCode = main();
+}

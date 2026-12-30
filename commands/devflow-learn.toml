@@ -7,8 +7,8 @@ Use this when the user says wrong, not like that, changed wrong, remember, learn
 Process:
 1. Detect the learning signal and decide whether it is reusable.
 2. Probe `.copilot/LEARNING_INDEX.md`; when present, match the task against Trigger and Scope, then read only matched cards. Do not load all cards.
-3. If a reusable execution lesson qualifies, lazily create or update one focused card and `.copilot/LEARNING_INDEX.md`; do not create empty learning storage after a no-record review.
-4. Append one `docs/hotfix-log.md` row per new repair with its automated case and rerun command in the verification cell. Draft with `node scripts/devflow-docs.js --hotfix --symptom ... --cause ... --files ... --test "file#case" --verify ...` when available. A Fast Small-fix creates no requirements row and no card by default.
+3. Repeated corrections still trigger review. Check executable intercepts first: when an existing check or regression test already blocks the failure, cite that check (`file#case` or script) and its rerun command instead of a duplicate prose rule. Judgment-only corrections (placement, intent, preference, wording) still lazily create or update one focused card and `.copilot/LEARNING_INDEX.md`; do not create empty learning storage after a no-record review.
+4. Append one `docs/hotfix-log.md` row per new repair via `node scripts/devflow-docs.js --hotfix --symptom ... --cause ... --files ... --test "file#case" --verify ...` (resolve `devflow-docs.js` via Script Path Resolution; it creates a missing standard header, escapes pipes, and appends). Only when the script is unavailable and the ledger is missing, create it verbatim from `devflow-learn/references/hotfix-log-template.md` and append the same eight-column row format, keeping earlier rows byte-for-byte intact. Add it to `docs/INDEX.md` if the map does not name it. A Fast Small-fix creates no requirements row and no card by default.
 5. If code-backed business semantics changed, report a project-knowledge candidate and wait for user confirmation before loading `devflow-project-knowledge` to lazily maintain `docs/project-knowledge/`.
 6. Update `.copilot/LEARNING_INDEX.md` when a card is created, renamed, or its trigger changes.
 7. Report the learning closure before claiming completion.
@@ -18,5 +18,6 @@ Learning closure:
 - Recalled record: none / index / card
 - Knowledge recall: none / learning index + matched card / project-knowledge candidate
 - Added memory: none / learning card / rule / skill
+- Executable intercept: <check file#case or script path + rerun command, or none — judgment card>
 - Next intercept: Next time encountering <X>, first do <Y>, not <Z>.
 '''

@@ -31,12 +31,9 @@ if (observeOnly) process.exit(0);
 // Keep session injection small; skills own execution, Core owns only non-unique routing.
 const context = [
   "[DevFlow Core active]",
-  "Read AGENTS.md, then load devflow-core for development work.",
-  "Core selects only non-unique lifecycle work and loads the selected lifecycle reference.",
-  "Core applies its risk gate: a clear local reversible existing-feature change with one plausible path, no security/data-loss/permission/contract risk, and quick proof may enter Cut directly at Depth C, then Build. Unapproved edits never use Fast except through the Small-fix gate: explicit, local, reversible, post-diagnosis declared budget, no protected surface, one-command proof; it skips Cut and proves at narrow only with `devflow-smallfix.js` NARROW_OK; otherwise standard. Ambiguous or materially risky creative work enters Brainstorm for a Confirmed request and user-selected A/B/C. Defined success edges are direct; other artifacts return Core. Investigation-only reports, pure Q&A, lookup, verification, and approved changes are exceptions.",
-  "Use independent adversarial or find-fault review only when explicitly requested. Completion requires Prove evidence and adversarial review.",
-  "A dispatched coordinator ticket is already-approved scope: skip Brainstorm and A/B/C, keep Cut, Prove, Record, and the proof tiers, and return open decisions to the dispatcher instead of the user.",
-  "At Sense, recall only index-matched learning or project-knowledge records; missing stores are non-blocking."
+  "Development work: follow AGENTS.md and load devflow-core (skill root `.agents/skills/` or `skills/`); load only the selected owner skill and its required reference, never all lifecycle references.",
+  "Pure Q&A, lookup, verification, and investigation-only reports answer from relevant project facts. Material-risk or ambiguous changes enter Brainstorm after the risk gate; a dispatched coordinator ticket returns open decisions to the dispatcher.",
+  "Defined A/B/C edges go direct on user selection; non-unique results return Core. Prove evidence before completion claims."
 ].join("\n");
 
 process.stdout.write(JSON.stringify({

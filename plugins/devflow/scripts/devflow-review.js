@@ -11,12 +11,41 @@ const requiredGates = [
 
 function usage() {
   console.log("Usage: node scripts/devflow-review.js [plan-or-diff-file] [--self-test] [--json]");
-  console.log("Checks whether a plan or review text includes the DevFlow anti-overengineering gates.");
+  console.log("Checks whether each of the six DevFlow anti-overengineering gates carries concrete evidence text (bare labels or placeholders fail).");
+}
+
+const placeholderEvidence = new Set(["none", "n/a", "ok", "pass"]);
+
+/** Collects text on a gate's own line plus non-heading continuation lines that do not start another gate. */
+function gateEvidence(body, gate) {
+  const lines = String(body || "").split(/\r?\n/);
+  const parts = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!gate.pattern.test(lines[i])) continue;
+    parts.push(lines[i]);
+    for (let j = i + 1; j < lines.length; j++) {
+      const next = lines[j];
+      if (/^\s*#/.test(next) || requiredGates.some((other) => other.pattern.test(next))) break;
+      parts.push(next);
+    }
+  }
+  if (parts.length === 0) return "";
+  const labelRe = new RegExp(gate.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig");
+  return parts
+    .join("\n")
+    .replace(/^#{1,6}[ \t]*/gm, "")
+    .replace(labelRe, " ")
+    .replace(/^[ \t:：—*\-]+/gm, "")
+    .trim();
 }
 
 function reviewText(body) {
-  const missing = requiredGates.filter((gate) => !gate.pattern.test(body));
-  const present = requiredGates.filter((gate) => gate.pattern.test(body));
+  const hasEvidence = (gate) => {
+    const compact = gateEvidence(body, gate).replace(/\s+/g, "");
+    return compact.length >= 4 && !placeholderEvidence.has(compact.toLowerCase());
+  };
+  const present = requiredGates.filter(hasEvidence);
+  const missing = requiredGates.filter((gate) => !hasEvidence(gate));
 
   return {
     present,
@@ -74,8 +103,30 @@ function selfTest() {
     throw new Error("Self-test expected invalid plan to fail with 5 missing gates");
   }
 
+  const emptyHeadings = requiredGates.map((gate) => `## ${gate.name}`).join("\n");
+  const bareResult = reviewText(emptyHeadings);
+  if (bareResult.ok || bareResult.missing.length !== 6 || bareResult.present.length !== 0) {
+    throw new Error("Self-test regression review-empty-gates: six bare headings must FAIL with 6 missing and 0 present");
+  }
+
+  const placeholderBody = requiredGates
+    .map((gate, index) => `${gate.name}: ${["none", "n/a", "ok", "pass", "NONE", "   "][index]}`)
+    .join("\n");
+  const placeholderResult = reviewText(placeholderBody);
+  if (placeholderResult.ok || placeholderResult.present.length !== 0) {
+    throw new Error("Self-test regression review-placeholder-gates: placeholder values must FAIL with 0 present");
+  }
+
+  const headingWithEvidence = requiredGates
+    .map((gate, index) => `## ${gate.name}\nSearched scripts/check-${index}.js and found no reusable helper\n`)
+    .join("\n");
+  const evidenceResult = reviewText(headingWithEvidence);
+  if (!evidenceResult.ok || evidenceResult.present.length !== 6) {
+    throw new Error("Self-test regression review-evidence-headings: headings with concrete following evidence must PASS");
+  }
+
   console.log("DevFlow review self-test passed");
-  console.log("Checked required gate detection and missing gate reporting");
+  console.log("Checked required gate detection, missing gate reporting, bare-heading and placeholder rejection, and evidence-bearing headings");
 }
 
 const args = process.argv.slice(2);

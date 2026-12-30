@@ -1,0 +1,11 @@
+# Prompt Ablation Rollback Isolation
+
+- Trigger: skill description 精简, description 字节预算, frontmatter 压缩, 提示词盲消融, blind ablation, 预注册回退, pre-registered rollback, 删文回退, 静态断言全绿但行为退化, trigger:verify 通过但护栏退化
+- Lesson: 静态锚点/触发词断言（`npm test`、`assertDescriptionTriggerContract`、`trigger:verify`）全绿只证明保留短语没丢，不证明压缩 skill `description` 后模型行为不退化。2026-12-30 no-prose 计划中 Task 8 把 6 个非审查技能 description 从 5,886 B 压到 5,330 B，所有静态检查与双镜像检查全过，但预注册三臂盲消融 Base B（Task 6+7+8 全量）相对 A 护栏违规 2/6→3/6、探针通过率 86.11%→80.56%，触发预注册回退。按预注册顺序只撤回 Task 8 description（R1，保留 Task 6/7 正文去重与回执实检）复跑后，护栏违规降到 1/6、探针通过率升到 94.44%（34/36）、judge 中位差 0.5（<2）达标保留——单因子回退把“伤行为的激活面改动”与“有益的正文去重”分开，避免全量回滚误杀有效减负。
+- Rejected: 「静态触发短语断言与 trigger:verify 全绿即可保证 description 压缩行为中性」——被 Task 8 实测证伪；「Base B 退化就把 Task 6/7/8 一起撤回」——被 R1 证伪，只退 description 即达标且正文去重收益保住；「为守住 description ≤5,450 子目标而强留 5,330 B 不执行回退」——违反预注册协议，且该子目标只是内部字数指标而非行为目标。
+- Next action: Next time 为字节预算压缩 skill `description` 或其他激活面文案时，first 保留全部钉住触发短语与 Not for 边界并把回退顺序预注册为“先撤激活面改动、再撤正文删文”，用盲消融行为指标（护栏违规、探针通过率、盲评中位差）判定保留或单因子回退；do not 仅凭静态短语/字节检查 PASS 就宣布压缩无害，do not 在仅 description 退化时把正文去重一并回滚，do not 为达成字数子目标覆盖预注册回退阈值。
+- Scope: project
+- Related: `skills/devflow-*/SKILL.md` frontmatter description, `scripts/validate-devflow.js` (`assertDescriptionTriggerContract`), `scripts/validate-skill-triggers.js`, `docs/plans/2026-12-30-devflow-no-prose-diet.md`, `.copilot/cards/skill-description-trigger-surface.md`, `.copilot/cards/evidence-form-determines-falsifiability.md`
+- Evidence: L1 实跑命令与结果——Task 8 完成时 `npm run verify:all` exit 0 且 description 合计 5,330 B；盲消融 `node C:\Users\huangwen\AppData\Local\Temp\opencode\devflow-ablation\verify-scorecard.cjs` exit 0（`protocolHashMatch=true`、`isolatedCommitCountOk=true`、`judgePromptLeakFree=true`、`blindPermutationOk=true`），`final-decision.json` 记录 `action=KEEP_AFTER_REVERT_TASK8`、`b4Result=PASS_AFTER_PARTIAL_ROLLBACK`：Base A 护栏 2/6、通过率 86.11%、judge 中位 8.5；Base B 护栏 3/6、通过率 80.56%（触发回退）；R1 B 护栏 1/6、通过率 94.44%、judge 中位 8（中位差 0.5）；工作区 `AGENTS.md`+`skills/` 与 `b-variants/R1/text` 逐字节 SHA-256 比对 0 mismatch，恢复 description 合计 5,886 B。
+- Evidence Level: L1
+- Invalidation: 若盲消融复跑在同样预注册阈值下显示 5,330 B 的 Task 8 description 单独组合不引起护栏或探针通过率退化，或宿主不再用 description 做技能激活，需修订或退役本卡。

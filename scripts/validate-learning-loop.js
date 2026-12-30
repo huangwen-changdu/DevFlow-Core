@@ -82,8 +82,19 @@ for (const field of ["- Trigger:", "- Lesson:", "- Rejected:", "- Next action:",
 }
 
 assert(matchedCards(cards, "unrelated database migration").length === 0, "Unmatched work must not select a learning card");
+const placementHits = matchedCards(cards, "repeated correction: wrong place AGENTS.md runtime prompt");
+assert(
+  placementHits.some((card) => card.rel === boundaryCard.rel),
+  "Judgment-based placement card must still be recalled on demand by trigger match"
+);
+assert(
+  learn.includes("Executable check first") && learn.includes("Judgment stays on cards"),
+  "devflow-learn must separate executable-intercept evidence from judgment cards"
+);
+assert(learn.includes("Executable intercept:"), "devflow-learn closure must report Executable intercept evidence");
 assert(command.includes("Learning closure:"), "Learn command must require a learning closure");
 assert(command.includes(".copilot/LEARNING_INDEX.md"), "Learn command must name the index");
+assert(command.includes("Executable intercept:"), "Learn command closure must report Executable intercept evidence");
 
 console.log("Learning loop validation passed");
 console.log(`Indexed cards: ${cards.length}`);

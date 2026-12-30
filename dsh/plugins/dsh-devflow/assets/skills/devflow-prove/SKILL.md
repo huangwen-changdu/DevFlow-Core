@@ -12,9 +12,9 @@ No matching evidence, no completion.
 Context loading is conditional and selected by changed surface.
 
 - Always read `skills/devflow-prove/references/proof-recovery-methods.md`.
-- Read `skills/devflow-prove/references/flow-self-test.md` only when the change touches DevFlow runtime rules, skills, commands, host adapters, hooks, validators, scenarios, installers, or harness behavior.
-- For `standard` and `full` code changes, read `code-review-checklist.md` and apply General Engineering Review plus the matching language section; run `simplify-pass.md` before the reviews. A `narrow` Small-fix uses the diff review below instead.
-- Read `prose-quality-checklist.md` for completion, commit, and PR text; `ui-slop-checklist.md` only for UI output.
+- For DevFlow runtime, skill, command, host, hook, validator, installer, or harness changes, run the matching deterministic verification scripts in package.json for the changed surface (such as test, trigger:verify, smallfix:verify, docs:verify, learn:verify, route:verify, install:verify) instead of loading scenario prose.
+- For `standard` and `full` code, run `simplify-pass.md` before the reviews, then review with `code-review-checklist.md` by first running Grep for `^## ` heading line numbers, then Read with offset/limit line ranges only for How to Use (optional), General Engineering Review, and language sections matching changed extensions (`js`/`ts` -> TypeScript / JavaScript, `cs` -> C# / .NET), stopping before the next unselected `## ` heading; never read code-review-checklist.md whole. A `narrow` Small-fix uses the diff review below instead.
+- For `prose-quality-checklist.md`, Build runs it once before handoff and records the 无命中 or fixed conclusion in the Build handoff receipt; when that Build receipt exists, Prove cites the receipt and does not read prose-quality-checklist.md again, loading it only when Build did not run and the output contains commit or PR text or a newly created external document. `ui-slop-checklist.md` only for UI output.
 
 ## Proof Tiers
 
@@ -36,12 +36,12 @@ For each defect, identify a named automated regression in the normal suite. Capt
 
 ## Small-fix Gate
 
-After diagnosis, for a Fast Small-fix, run `node scripts/devflow-smallfix.js --check --verify "<command>"`. The checker counts actual changed files and lines, blocks protected paths, deletions, binaries, and manifest changes, and runs the verification itself. Record the post-diagnosis estimate and pass `--declared-files`/`--declared-lines`; actual above the declaration promotes. File and line counts are warnings, not hard caps. Only `NARROW_OK` plus a narrow Depth Ledger permits `Proof tier: narrow`; `PROMOTE`, a missing checker, or a failed run returns standard facts to Core. A narrow claim without the checker receipt is FAIL. The agent never chooses narrow by assertion.
+After diagnosis, for a Fast Small-fix, run the resolved `devflow-smallfix.js` (Script Path Resolution in `core-methods.md`; run it with `--help` for exact flags) with `--check`, `--declared-files`, `--declared-lines`, and `--verify`. Only `NARROW_OK` plus a narrow Depth Ledger permits `Proof tier: narrow`; `PROMOTE`, a missing checker, or a failed run returns standard facts to Core. A narrow claim without the checker receipt is FAIL. The agent never chooses narrow by assertion.
 
 ## Process
 
 1. Apply defect proof at every tier, including Fast Small-fix. Select the tier and the one command, test, build, lint, validation script, or manual scenario that proves the claim. After diagnosis, for a Fast Small-fix, the checker's `--verify` run is the named check; do not select narrow without `NARROW_OK`.
-2. Confirm changed files and plan anchors. For `standard`/`full`, read `.copilot/LEARNING_INDEX.md` and `docs/hotfix-log.md` for matching pitfalls (Method 15) and record `Recall evidence`. For `narrow`, read a prior row only when the symptom directly matches one.
+2. Confirm changed files and plan anchors. For `standard`/`full`, run keyword Grep searches over `.copilot/LEARNING_INDEX.md` and `docs/hotfix-log.md` for matching pitfalls (Method 15), Read only matched card files, and record `Recall evidence` with Grep and Read lines; never call Read on docs/hotfix-log.md or .copilot/LEARNING_INDEX.md without offset/limit, whether before searching to build context or after searching. For `narrow`, grep for a prior row only when the symptom directly matches one.
 3. Run the check now, then independently inspect the actual implementation diff before interpreting the result. Where the suite already had failures, capture the failing set before the change and re-run the same set after: only the delta counts, and a pre-existing failure is not a new break.
 4. For `standard`/`full` code, run the **Simplify Pass** (`simplify-pass.md`) on the approved diff, then re-run the check after any applied edit.
 5. Run adversarial review: `standard`/`full` use the checklist below; `narrow` states the strongest plausible reason the fix is still wrong and disposes of it in one line.
@@ -69,7 +69,7 @@ Prove is the terminal direct-success step. `PASS` completes only after the tier'
 
 `standard`/`full`: after development work, check the strongest plausible reason the change is still wrong, incomplete, unreachable, over-broad, or under-verified. `narrow`: answer that question in one line and stop if the answer is real.
 
-- **Recall check**: for `standard`/`full`, name trigger-matched learning cards and `docs/hotfix-log.md` rows with one line each: prevented, considered-and-rejected, or not-applicable. Emit `Recall evidence` with one `Read` line per file (Method 15); a missing read is a rubber-stamp. A card that would have prevented a defect this diff introduced is a Blocker.
+- **Recall check**: for `standard`/`full`, name trigger-matched learning cards and `docs/hotfix-log.md` rows with one line each: prevented, considered-and-rejected, or not-applicable. Emit `Recall evidence` with Grep lines for index and log searches plus one `Read` line per matched card file (Method 15); a missing search or unread matched card is a rubber-stamp. A card that would have prevented a defect this diff introduced is a Blocker.
 - **Correctness**: does the code solve the stated goal and handle edge cases?
 - **Regression**: could it break sibling callers, shared state, or downstream consumers?
 - **Activation path**: is the new code reachable?
@@ -100,6 +100,9 @@ Judgment: PASS / FAIL / BLOCKED
 
 Add `Coverage` when useful: `<B IDs → evidence; every baseline B mapped>` and `Not covered: <missing B IDs or none>`. `standard`/`full` cite the Simplify pass receipt and the Code Review Report; `narrow` cites the diff review line. When Build ran prose or UI gates, cite their receipts.
 
+Before declaring `Judgment`, pipe the filled final delivery text (never template placeholders) via stdin to `node scripts/devflow-receipt.js --mode completion` (resolve `devflow-receipt.js` per Script Path Resolution in `core-methods.md`); a non-zero exit means fill the named missing fields and re-run before delivering.
+In a host without a script environment, self-check once against the filled template fields above (`Command`, `Result`, non-placeholder `Adversarial review` on PASS, single `Judgment` value) and fix omissions before sending.
+
 ## Code Review Report
 
 `standard`/`full` only. Review the actual diff before relying on test results. A Blocker or unresolved Warning returns `FAIL`; Recommendations do not block.
@@ -128,7 +131,7 @@ Every Blocker or Warning names the changed location, evidence, risk, and smalles
 Learning closure: narrow · card none · next intercept none
 ```
 
-For each new repair append one `docs/hotfix-log.md` row with symptom, root cause, change points, modules, `file#case` and rerun command in the verification cell, card yes/no. A defect fix without its row is incomplete. A card is created only for reusable, evidence-backed experience; `narrow` defaults to none unless the same problem recurs.
+For each new repair, record one `docs/hotfix-log.md` row through `devflow-learn`'s hotfix writer (`devflow-docs.js --hotfix` when resolved, else its `references/hotfix-log-template.md` fallback). Prove verifies that the row names the defect's `file#case` and rerun command and that this exact case failed on the original symptom and passed after repair; a test file merely existing on disk never passes proof. A defect fix without its row is incomplete. A card is created only for reusable, evidence-backed experience; `narrow` defaults to none unless the same problem recurs.
 
 ## Pressure Recovery
 
@@ -174,28 +177,11 @@ Failure facts: ...
 Next step: devflow-core Recovery route; use devflow-pua for user challenge, changed-wrong result, repeated miss, or quality complaint
 ```
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "This is only documentation." | Documentation can be broken, stale, or uncallable. Validate it. |
-| "A partial check is enough." | Partial proof must be labeled partial. |
-| "The tool said success." | Tool claims are data; verify the artifact. |
-| "I am confident." | Confidence is not evidence. |
-
-## Red Flags — STOP
-
-- About to say "done", "fixed", "complete", or "passed" without running verification
-- "Should work", "probably", or "seems to"
-- Trusting a delegated claim without independent verification
-- Reusing old output as proof
-- Claiming PASS when a tier requirement or documented boundary is unresolved
 
 ## Verification
 
-- [ ] Actual command or manual scenario was run.
-- [ ] Result cites real output.
-- [ ] Proof tier is stated and its evidence is complete; a narrow claim cites checker `NARROW_OK`.
-- [ ] Judgment is `PASS`, `FAIL`, or `BLOCKED`.
-- [ ] Coverage and gaps are clear when relevant.
-- [ ] After PUA, the Recovery Proof Contract fields are cited.
+- [ ] Named check ran now and `Result` cites real output (`Baseline` delta when pre-existing failures exist).
+- [ ] `Proof tier` is stated with complete tier evidence (`NARROW_OK` receipt for `narrow`, Simplify/Code Review/Recall citations for `standard`/`full`).
+- [ ] `devflow-receipt.js --mode completion` (or stated no-script self-check) passed before declaring single `Judgment` (`PASS`/`FAIL`/`BLOCKED`).
+- [ ] `Coverage`/`Not covered` maps B IDs and post-PUA passes cite `Recovery evidence`.
+

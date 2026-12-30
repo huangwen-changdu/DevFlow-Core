@@ -59,6 +59,10 @@ const scenarios = [
       ["skills/devflow-core/references/core-methods.md", "without asking permission to read more"],
       ["skills/devflow-brainstorm/SKILL.md", "load matching external skills"],
       ["skills/devflow-brainstorm/SKILL.md", "combine the echo-back, findings, and A/B/C gate"],
+      ["skills/devflow-brainstorm/SKILL.md", "that A/B/C choice is the single confirmation request"],
+      ["skills/devflow-brainstorm/SKILL.md", "For an explicit grill or stress-test, keep the separate echo-back confirmation"],
+      ["skills/devflow-brainstorm/SKILL.md", "Understanding Revision Rule"],
+      ["skills/devflow-brainstorm/SKILL.md", "A previous depth selection does not authorize the changed scope"],
       ["skills/devflow-brainstorm/SKILL.md", "wait for one explicit user selection"],
       ["skills/devflow-prove/references/flow-self-test.md", "Scenario 1I: Focused Discovery And One Confirmation"]
     ]
@@ -406,7 +410,7 @@ for (const [command, owner] of [
 for (const [rel, evidence] of [
   ["AGENTS.md", "Fast Small-fix"],
   ["skills/devflow-core/SKILL.md", "Fast Small-fix"],
-  ["skills/devflow-core/references/core-methods.md", "Fast Small-fix"],
+  ["skills/devflow-core/references/core-methods.md", "## Method 2: Route Precedence And Risk Gate"],
   ["skills/devflow-prove/SKILL.md", "Proof Tiers"],
   ["skills/devflow-prove/SKILL.md", "No matching evidence"],
   ["commands/devflow.toml", "Small-fix gate"],
@@ -417,7 +421,7 @@ for (const [rel, evidence] of [
 
 assertPackagedAssetParity();
 
-console.log("Fast Small-fix lane: Sense -> Fix -> Prove (narrow); promote on gate miss");
+console.log("Fast Small-fix lane: Sense -> Diagnose -> Fix -> Prove (narrow); promote on gate miss");
 console.log("Skill Trigger Verification Report");
 console.log(`Scenario cases: ${scenarios.length}`);
 console.log("Command cases: 6");

@@ -62,6 +62,11 @@ function assertInstalledRuntimeContract(target) {
   assert(Buffer.byteLength(agents, "utf8") <= 8 * 1024, "Installed AGENTS.md exceeds the 8 KiB startup budget");
   assert(agents.includes("When skills are unavailable"), "Installed AGENTS.md missing portable fallback");
   assert(agents.includes(".agents/skills/devflow-core/SKILL.md"), "Installed AGENTS.md must name the installed skill path");
+
+  const receiptChecker = path.join(target, "scripts/devflow-receipt.js");
+  assert(fs.existsSync(receiptChecker), "Installed runtime missing scripts/devflow-receipt.js");
+  const selfTest = spawnSync(process.execPath, [receiptChecker, "--self-test"], { cwd: target, encoding: "utf8" });
+  assert(selfTest.status === 0, `Installed devflow-receipt.js self-test must pass:\n${selfTest.stdout}${selfTest.stderr}`);
 }
 
 const entries = installerEntries();
