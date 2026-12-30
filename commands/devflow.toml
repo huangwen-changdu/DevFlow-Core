@@ -7,7 +7,7 @@ Read `AGENTS.md` and follow its seven-stage process: Sense -> Route -> Gate -> C
 
 Skill-root paths resolve under the skill root named in `AGENTS.md` (`.agents/skills/` in an installed project, `skills/` in this source repo).
 
-Before edits on a new Direct request, restate the goal, observable success and likeliest misunderstanding once in plain language. Follow Core's existing gates. A request for restatement alone stops before tools. For each defect keep a named automated regression in the suite.
+For a new Direct change, apply Core's three passes in one interaction before edits. Restate the purpose, observable success and likely misunderstanding. Explain decision limits and offer improvements only when useful. Preserve existing gates. At delivery compare results with the original purpose. A request for restatement alone stops before tools. For each defect keep a named automated regression in the suite.
 
 Direct entries:
 - 拷问我, 压力测试, grill, or stress-test: load `devflow-brainstorm/SKILL.md` and start clarification.

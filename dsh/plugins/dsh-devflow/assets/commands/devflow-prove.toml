@@ -14,7 +14,7 @@ Read the real output and exit status.
 Report only:
 
 Command: <actual command run>
-Result: <key output summary>
+Result: <observed effect against the original purpose, key evidence and unverified outcomes>
 Baseline: <failing set before → after, or n/a>
 Proof tier: narrow / standard / full
 Depth ledger: blast=... uncertainty=... irreversibility=... history=... risk_debt=... depth=...

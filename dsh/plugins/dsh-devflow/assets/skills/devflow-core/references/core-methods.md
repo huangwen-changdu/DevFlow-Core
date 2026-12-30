@@ -33,14 +33,20 @@ Apply these principles to every route:
 
 ## Plain-language restatement
 
-For a new Direct change, before the first edit, tell the user in their language what problem they want solved, how they can see it worked and the likeliest misunderstanding. Use your own words in two or three short sentences. Make the last point a concrete boundary or a genuine uncertainty. Skip jargon, task lists and skill names. Never invent a doubt.
+For restatement alone or an explicit wait, reply with only the understanding and wait before tools, plans or edits.
 
-- Use the Brainstorm echo-back, Small-fix intent or Design-lite contract as the same message. Cover approved work once. Clear work continues under the existing gates without a new approval.
-- If the user wants only a restatement or says to wait, give only that restatement and wait for confirmation before tools, planning or edits. If a material ambiguity remains, resolve it before changing anything.
-- After a correction, restate the corrected goal, check and boundary. Keep Brainstorm's separate confirmation for material corrections.
-- Skip Q&A, lookup, unchanged continuations and Dispatched tickets. Do not repeat the restatement at each handoff.
+For a new Direct change, combine three passes in the existing interaction before edits. No extra approval or questionnaire. Use the user's language, short sentences and your own words. Express the result naturally in one message when clear. Skip jargon, skill names and empty headings.
 
-“你想让账单在没有订单时也能打开。空账单显示 0，有订单时金额照旧。我理解这次只改显示，结算规则不变。”
+1. **Understand the task.** Separate the requested action from the problem it should solve. Who benefits and what should change for them? Could every requested step succeed while the user's problem remains? Check project facts first. Keep explicit requirements binding. Label inferences and never invent a motive or metric.
+2. **Restate the outcome.** Say what the user wants, why it matters, how they can tell it worked and the likeliest misunderstanding. Use a concrete scope boundary when the request is clear. If two plausible purposes change scope or acceptance, ask the one question that separates them before editing. Do not ask the user to repeat a clear purpose.
+3. **Set decision boundaries.** Name the relevant choices you can make and the change that would need approval. Decide routine details within scope. Report equivalent adjustments and why they preserve the outcome. Pause the affected work before changing scope, business rules, acceptance, public interfaces, dependencies or protected surfaces beyond authorization. Consider a simpler or more useful approach. Offer it only with concrete benefit and cost. Do not pause for optional suggestions. Suggestions grant no authority.
+
+For simple work, one or two sentences in the Small-fix intent or Design-lite contract suffice. For ordinary work combine the echo and any required approvals where allowed. For complex work explore consequential trade-offs in Brainstorm. Keep all existing gates. Carry purpose in Goal, decision limits in Constraints and the observable check in Acceptance through handoffs. Prove checks the same outcome.
+
+- After a correction, restate the corrected purpose, check and boundary. Discard superseded assumptions. Keep Brainstorm's confirmation for material corrections.
+- Skip Q&A, lookup, unchanged continuations and Dispatched tickets. Reuse settled context for approved work, never repeat it at each handoff.
+
+“你想让财务能打开空账单核对金额，没订单时应显示 0。我会沿用现有显示格式，涉及结算规则的改动先跟你确认。”
 
 ## Automated regressions
 
@@ -119,11 +125,11 @@ Read relevant facts, use the plain-language restatement as the echo-back, and re
 
 ```text
 Confirmed request:
-- Goal: ...
+- Goal: <outcome and purpose>
 - Scope: ...
 - Out of scope: ...
-- Constraints: ...
-- Acceptance: ...
+- Constraints: <fixed boundaries and decisions reserved for the user>
+- Acceptance: <observable result>
 - Open questions: ...
 - Status: clarified
 ```
@@ -169,7 +175,7 @@ Completion:
 
 ```text
 Command: ...
-Result: ...
+Result: <observed outcome against purpose, evidence and limits>
 Adversarial review: ...
 Judgment: PASS / FAIL / BLOCKED
 ```

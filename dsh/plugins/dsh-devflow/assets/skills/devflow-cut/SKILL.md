@@ -28,7 +28,7 @@ Choose the lightest level that fits the risk:
 
 | Level | Use when | Behavior |
 |---|---|---|
-| `lite` | User asks for a normal feature and the requested path is plausible. | Build the requested path, but name the smaller alternative in one line. |
+| `lite` | User asks for a normal feature and the requested path is plausible. | Check for a smaller path. Mention it only if it helps. |
 | `full` | Default for coding, fixes, dependencies, abstractions, and framework work. | Enforce the ladder and block avoidable new structure. |
 | `ultra` | User asks to simplify, remove bloat, avoid overengineering, or review a diff/repo for cuts. | Prefer deletion before addition and challenge the requirement when a smaller outcome covers it. |
 
@@ -37,6 +37,8 @@ When multiple levels fit, dependency, abstraction, framework, or config work use
 ## Minimal Solution Ladder
 
 This is the canonical ladder; `cut-methods.md` does not redefine it. **Ponytail** names the reference project whose smallest-solution ladder this section absorbs natively — the `Ponytail Rung` field in the Required Gates reports the numbered rung where this ladder stops.
+
+Use the agreed purpose and acceptance to compare paths. Look for unnecessary steps, duplicated work and risks the user may have missed. Recommend a better path only with a concrete benefit, cost and evidence. Never invent an alternative. Keep optional ideas outside the approved change. A reduction or reuse that changes the approved work still follows the existing `CUT_REDUCE` or `CUT_REUSE` stop.
 
 After reading the touched flow, stop at the first rung that works:
 

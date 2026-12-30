@@ -18,6 +18,26 @@
     "negativeConstraints": ["Brainstorm must not choose an approach, route, depth, design contract, or handoff; it starts only the user-selected direct branch.", "`devflow-core` alone selects after non-unique facts: missing or changed depth, `CUT_REDUCE`, `CUT_REUSE`, `CUT_BLOCKED`, scope drift, `BUILD_BLOCKED`, Proof `FAIL`/`BLOCKED`, changed intent, or PUA recovery.", "PUA returns recovery facts to Core before lifecycle selection."]
   },
   {
+    "id": "purpose-and-decisions",
+    "scenario": "Scenario 1J: Purpose And Decision Boundaries",
+    "layers": ["Prompt Surface", "Context", "Eval/Verifier"],
+    "expectedRoute": "Design",
+    "command": "trigger:verify",
+    "scenarioEvidence": [
+      "Route: Design",
+      "Carry the confirmed wait-time goal and data freshness",
+      "Report an equivalent private helper change in scope",
+      "A Dispatched worker sends open decisions to the dispatcher",
+      "Missing required timings mean BLOCKED"
+    ],
+    "commandEvidence": ["purpose and decision boundaries without an extra approval"],
+    "negativeConstraints": [
+      "Never infer permission to serve stale data",
+      "An optional idea grants no scope",
+      "A faster build cannot prove a faster export"
+    ]
+  },
+  {
     "id": "low-risk-direct-cut",
     "scenario": "Scenario 2: Small Clear Change",
     "layers": ["Prompt Surface", "Context", "Eval/Verifier"],
@@ -279,7 +299,8 @@
     "scenarioEvidence": [
       "Route: Design.",
       "explicit user request -> `devflow-brainstorm`",
-      "Must send the Semantic Echo-Back first",
+      "Must send the Semantic Echo-Back first in plain language",
+      "Re-echo a material correction before continuing",
       "Must show what was read with its source",
       "2-4 concrete options plus an Other field",
       "immediately ask the next question"

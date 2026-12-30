@@ -11,7 +11,7 @@ Read the shared `skills/devflow-core/references/depth-ledger.md` before fixing c
 ```text
 User request
 -> read minimum relevant facts
--> Semantic Echo-Back (goal, observable success and likeliest misunderstanding), then material evidence
+-> Semantic Echo-Back (purpose, observable success, likeliest misunderstanding and decision limits), then material evidence
 -> wait for confirm or correction if materially unsettled or explicitly grilled
 -> one question at a time, each with a recommended answer
 -> structured question tool on capable hosts (2-4 concrete options plus Other), text block otherwise
@@ -40,16 +40,20 @@ When no decision-impact gap remains, ask no clarification question. An explicit 
 
 ## Semantic Echo-Back
 
-Use Core's plain-language restatement. Describe the problem in your own words using the user's language. Give a checkable result and a likely scope mistake. A specific boundary works when no real question remains.
+Use Core's plain-language restatement once. Test the literal request against the intended result. If the distinction changes the work, ask for the missing decision. Separate an inference from a stated purpose.
 
-> 你想让导出的订单和页面上筛出来的一致。选了“已付款”，导出的每一行都得是已付款订单。我理解要导出所有符合条件的订单，包含后面几页。
+> “让每个修过的 bug 都有自动测试。” 我理解你想防止同一个问题再次出现。这次是让 DevFlow 以后每次修复都留下测试，还是也要给当前仓库的旧问题补测试？
+
+When the user has already said “只改通用流程”, reuse that answer.
+
+> 你希望以后每次修复都能自动发现同类问题复发。修复前用例能抓到问题，修复后同一用例通过。我会沿用现有流程和测试工具，补历史用例或引入新工具前先问你。
 
 Keep the decision-relevant evidence visible in the user's language. What I read gives the source and finding. Where your terms or facts seem off identifies any premise conflict. What I infer labels assumptions and their basis. What I do not know identifies a missing decision.
 
 Rules:
 
 - When required separately, it is its own message and ends with the confirm-or-correct question. In a combined message, ask only for the depth choice.
-- Omit empty labels. Keep the goal, observable success and likeliest misunderstanding.
+- Omit empty labels. Keep the purpose, observable success, likely misunderstanding and relevant decision limits.
 - If multiple interpretations are plausible, present the alternatives in the echo-back; do not choose one.
 - Facts from code, configuration, tests, or documentation are stated rather than asked.
 - Business intent and user-visible boundaries are confirmed rather than inferred.
@@ -107,12 +111,11 @@ Derive it from Goal, Scope, Acceptance, and the multi-angle findings. A behavior
 
 ## Problem-Space Recommendation
 
-Expected on every request, not only when asked:
+Evaluate every request. Surface only supported findings. Keep the existing recommendation and depth choice even when the requested path is best.
 
-- naming gaps, contradictions, risks, and missing stakeholders in the user's request;
-- offering directions the user has not considered, each with trade-offs;
-- recommending one direction with its rationale;
-- recording rejected directions and why they were dropped.
+- Identify gaps, contradictions, risks and missing stakeholders.
+- Consider simpler alternatives and ways to avoid recurring work. Recommend an improvement only with evidence of benefit and a concrete trade-off.
+- Recommend a direction with its rationale. Record rejected directions and why they were dropped.
 
 When technical feasibility, reuse, or risk affects the request, apply matching specialist findings and make a provisional recommendation. For example, an existing scheduler may cover retry needs, so the user can decide whether a different retry guarantee is required. Leave the design contract and implementation steps to the selected branch.
 
@@ -177,10 +180,10 @@ When no clarification blocker remains, present this request record with the A/B/
 
 ```text
 Confirmed request:
-- Goal: <user outcome>
+- Goal: <user outcome and purpose>
 - Scope: <included behavior and surfaces>
 - Out of scope: <explicit exclusions>
-- Constraints: <must-not-change conditions, or none>
+- Constraints: <fixed boundaries, delegated choices and decisions reserved for the user, or none>
 - Acceptance: <observable proof of success>
 - Required behaviors: <B1..Bn observable outcomes, or none — reason>
 - Invariants: <conditions that must always hold, or none>
@@ -215,7 +218,7 @@ After the fixed summary, recommend a depth with a reason and present A, B, and C
 
 ## Verification
 
-- [ ] Semantic Echo-Back included all fields, with `none` where a field had no content.
+- [ ] The echo aligned purpose, success, likely misunderstanding and relevant decisions without empty labels.
 - [ ] Each load-bearing fact was shown with its source, and each inference was labelled as inference.
 - [ ] Unknowns were stated as fill-in requests, and unresolved premise conflicts were put to the user before the summary.
 - [ ] The echo-back was confirmed separately when required, or with explicit depth selection.

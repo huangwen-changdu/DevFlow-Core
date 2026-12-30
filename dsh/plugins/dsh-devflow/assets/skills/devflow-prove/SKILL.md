@@ -46,7 +46,7 @@ After diagnosis, for a Fast Small-fix, run `node scripts/devflow-smallfix.js --c
 4. For `standard`/`full` code, run the **Simplify Pass** (`simplify-pass.md`) on the approved diff, then re-run the check after any applied edit.
 5. Run adversarial review: `standard`/`full` use the checklist below; `narrow` states the strongest plausible reason the fix is still wrong and disposes of it in one line.
 6. For `standard`/`full` code, run the **Code Quality Review** (`code-review-checklist.md`) and generate the **Code Review Report**. Classify findings as Blocker, Warning, or Recommendation; an unresolved Blocker or Warning returns `FAIL`.
-7. Read the real output and exit status.
+7. Read the real output and exit status. At every tier, compare the observed result with the original purpose and acceptance. In `Result`, name the effect, its evidence and any unverified outcome. Apply Method 13 before judging.
 8. If it fails, report `FAIL` facts to `devflow-core`; Core selects Recovery or another owner. If it cannot run, report `BLOCKED` and name the missing condition.
 9. On `PASS`, `standard`/`full` load `devflow-learn` for the completion review; `narrow` records the one-line Learning closure instead.
 10. On `PASS` with a plan, write `Status: done` and `Landed: <date> · <evidence>`, set the plan index row to `done`, and make the `docs/requirements.md` row terminal. `narrow` has no plan or requirements row; it still appends the hotfix row for a defect.
@@ -70,7 +70,7 @@ Prove is the terminal direct-success step. `PASS` completes only after the tier'
 `standard`/`full`: after development work, check the strongest plausible reason the change is still wrong, incomplete, unreachable, over-broad, or under-verified. `narrow`: answer that question in one line and stop if the answer is real.
 
 - **Recall check**: for `standard`/`full`, name trigger-matched learning cards and `docs/hotfix-log.md` rows with one line each: prevented, considered-and-rejected, or not-applicable. Emit `Recall evidence` with one `Read` line per file (Method 15); a missing read is a rubber-stamp. A card that would have prevented a defect this diff introduced is a Blocker.
-- **Correctness**: does the code solve the stated goal and handle edge cases?
+- **Correctness**: could all checks pass while the user's problem remains? Verify the original scenario and edge cases.
 - **Regression**: could it break sibling callers, shared state, or downstream consumers?
 - **Activation path**: is the new code reachable?
 - **Scope creep**: does the diff include unrequested behavior or drive-by refactors?
@@ -89,7 +89,7 @@ Check trigger, surface, runtime action, handoff evidence, and breakpoint. If act
 
 ```text
 Command: <actual command run>
-Result: <key output summary>
+Result: <observed effect against the agreed purpose, key output and evidence limits>
 Baseline: <failing set before → after, or n/a>
 Proof tier: narrow / standard / full
 Depth ledger: blast=... uncertainty=... irreversibility=... history=... risk_debt=... depth=...

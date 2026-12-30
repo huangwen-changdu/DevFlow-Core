@@ -52,6 +52,24 @@ function assertPackagedAssetParity() {
 
 const scenarios = [
   {
+    name: "purpose and decision boundaries without an extra approval",
+    route: "Direct -> existing route",
+    input: "以后每修一个 bug 都留下自动测试。只改通用流程。",
+    evidence: [
+      ["AGENTS.md", "purpose, observable success"],
+      ["skills/devflow-core/SKILL.md", "purpose and decision boundaries"],
+      ["skills/devflow-core/references/core-methods.md", "Could every requested step succeed while the user's problem remains?"],
+      ["skills/devflow-core/references/core-methods.md", "No extra approval"],
+      ["skills/devflow-brainstorm/SKILL.md", "what the user wants to achieve and why"],
+      ["skills/devflow-brainstorm/references/interview-discipline.md", "只改通用流程"],
+      ["skills/devflow-cut/SKILL.md", "Never invent an alternative"],
+      ["skills/devflow-build/references/build-methods.md", "Decide and report"],
+      ["skills/devflow-core/references/dispatched-work.md", "inherit the ticket's purpose"],
+      ["skills/devflow-prove/SKILL.md", "compare the observed result with the original purpose"],
+      ["skills/devflow-prove/references/flow-self-test.md", "A faster build cannot prove a faster export"]
+    ]
+  },
+  {
     name: "focused discovery and one confirmation",
     route: "Design -> Brainstorm",
     input: "Add CSV export with the existing filters, permission checks, and visible columns.",

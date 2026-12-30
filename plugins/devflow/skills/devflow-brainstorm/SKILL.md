@@ -47,7 +47,7 @@ If no decision-impact gap remains, ask no clarification question. For an ordinar
 ## Clarification Process
 
 1. **Read facts first.** For a restatement-only request reply and wait before tools. Otherwise follow evidence relevant to the request. Before evaluating technical constraints or options, load matching external skills via the host and use their findings under Method 1 in `core-methods.md`.
-2. **Semantic Echo-Back.** Use Core's plain-language restatement once. In your own words give the user's goal, observable success and likeliest misunderstanding. Use short sentences in their language. Avoid tool names, plans and empty fields.
+2. **Semantic Echo-Back.** Use Core's plain-language restatement once. Say what the user wants to achieve and why. Give an observable success check, the likeliest misunderstanding and relevant decision limits. If the literal task could miss the purpose, clarify only the difference that changes the work. Use short sentences in their language.
 
    Add only relevant evidence in natural language. Cover What I read (source and finding), Where your terms or facts seem off (conflicts), What I infer (assumption and basis) and What I do not know (a decision the user must fill).
 
@@ -70,16 +70,16 @@ If no decision-impact gap remains, ask no clarification question. For an ordinar
 
 ## Problem-Space Recommendation
 
-Brainstorming is active, not passive recording. Inside the problem space it must:
+On every request:
 
-- point out gaps, contradictions, risks, and missing stakeholders in the request;
-- lay out directions the user has not considered, with trade-offs;
-- recommend a direction and explain why;
-- record considered-and-rejected directions with their reasons.
+- Identify gaps, contradictions, risks and missing stakeholders.
+- Look for simpler options, missed risks and avoidable repeat work. Offer an improvement only when the benefit justifies its cost.
+- Recommend a direction and explain why. Keep the requested path when it fits. Never invent alternatives to fill the summary.
+- Record real rejected directions with reasons.
 
 Offer a tentative technical direction when evidence about feasibility, reuse, cost, or risk changes the decision. Say what supports it and which trade-off matters. Carry material constraints and the recommendation forward. Leave design commitments, contracts, and implementation steps to the selected branch.
 
-Suggestions are disposable material that helps the user decide what they want; a spec design contract commits to how it is built.
+A suggestion never expands the approved scope.
 
 ## Understanding Revision Rule
 
@@ -107,10 +107,10 @@ A correction that changes nothing above gets a one-line acknowledgement, but it 
 
 ```text
 Confirmed request:
-- Goal: <user outcome>
+- Goal: <user outcome and purpose>
 - Scope: <included behavior and surfaces>
 - Out of scope: <explicit exclusions>
-- Constraints: <must-not-change conditions, or none>
+- Constraints: <fixed boundaries, delegated choices and decisions reserved for the user, or none>
 - Acceptance: <observable proof of success>
 - Required behaviors: <B1..Bn observable outcomes, or none — reason>
 - Invariants: <conditions that must always hold, or none>
@@ -168,7 +168,7 @@ Record `Depth: A`, `Depth: B`, or `Depth: C` with the selected branch input. Do 
 
 Before leaving this skill, confirm:
 
-- [ ] Facts were read and shown with their source, or recorded as unknown; the echo covered all three points, any premise conflict and every material unknown.
+- [ ] The echo covered purpose, success, likely misunderstanding and relevant decision limits. Facts have sources and material gaps are visible.
 - [ ] The echo-back was confirmed separately when required, or together with explicit depth selection.
 - [ ] Each additional question resolved one real gap and used the `Question / Recommended answer / Why now` block.
 - [ ] Exploration fit the depth hint and material findings reached the summary.

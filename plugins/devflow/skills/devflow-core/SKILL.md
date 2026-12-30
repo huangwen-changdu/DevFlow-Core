@@ -7,11 +7,11 @@ description: "Use when starting development work, routing Problem, Fast, Design-
 
 Core routes non-unique returns. Skills follow the A/B/C success edges directly.
 
-Before a new Direct change use the plain-language restatement in `core-methods.md` once, including Small-fix and approved work. For bugs apply its automated regressions rule.
+Before Direct edits, use `core-methods.md` once to align purpose and decision boundaries, including Small-fix and approved work. Keep its automated regressions rule.
 
 ## Activation Evidence
 
-For disputed routes, Design, Build or on request emit the block. Otherwise use one line: `Route: <route> · proof tier: <tier>`.
+Keep the opening in plain language. For disputed routes, Design, Build or on request emit this block with the receipt. Otherwise use one line: `Route: <route> · proof tier: <tier>`.
 
 ```text
 Skill Activation: devflow-core

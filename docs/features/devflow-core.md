@@ -2,9 +2,9 @@
 
 ## Current State
 
-- Current Version: v72
+- Current Version: v73
 - Status: active
-- Last Change: plain-language restatement and automated regressions
+- Last Change: purpose, decision boundaries and outcome evidence
 - Product Area: runtime flow, plan contract, capability index, validation, learning loop
 
 ## Feature Background
@@ -22,7 +22,7 @@ This ledger records the runtime's design decisions. [Core Method 1](../../skills
 ### Currently Supported
 
 - Prompt-sized `AGENTS.md` with route and trigger words.
-- Before a new Direct change, restate the problem, observable success and most likely misunderstanding once in plain language. Clear work keeps its existing approval rules. A restatement-only request stops before tools.
+- Direct work uses three passes in one opening. Understand why, restate observable success and likely scope mistakes, then name relevant decision limits. Consider improvements and offer them when the benefit and cost are clear. Existing approval rules apply. A restatement-only request stops before tools. Prove reports the observed outcome against the original purpose.
 - Codex and Claude Code `SessionStart` hook artifacts for project-level activation reminders, plus Claude plugin-style activation.
 - Claude Code `/devflow-core` command under `.claude/commands/` that explicitly bridges requirements, UI/page ambiguity, prompt distinction issues, and server-backed implementation requests to `devflow-brainstorm`.
 - `devflow-core` route selection for Fast, Problem, Design-lite, Design, Build, and Recovery.
@@ -72,6 +72,7 @@ This ledger records the runtime's design decisions. [Core Method 1](../../skills
 
 | Version | Change | Type | Date | Status | Summary |
 |---|---|---|---|---|---|
+| v73 | Purpose and decision boundaries | workflow | 2026-12-28 | active | Direct work combines five checks in one opening. Build distinguishes routine decisions, reportable adjustments and changes requiring approval. Prove separates demonstrated outcomes from unverified benefits. Dispatched work inherits the ticket. |
 | v72 | Plain-language restatement and automated regressions | workflow | 2026-12-26 | active | Restate new Direct requests before editing. Keep one named automated regression per defect at every proof tier. Map past fixes to cases on request. The hotfix recorder requires the project-relative test file and case name with the command. |
 | v71 | pristine-agents-upgrade | distribution safety | 2026-12-02 | active | The AGENTS merge guard treated any difference without local headings as a conflict, so a clean install from the previous release could never take the new contract: `--force` failed and the project stayed on the old AGENTS.md. `planAgents` now hashes the target with CRLF normalised and compares it to the previous manifest's `AGENTS.md` hash; a match means no local edits, so the file upgrades to the new contract while keeping the target's line endings. Local-heading merges and conflict refusal are unchanged. `install:verify` adds a dry-run preview, upgrade, line-ending preservation, and re-sync stability case; verified on all 7 projects (4 upgraded, 3 merged local sections). Version moves to 0.10.2. |
 | v70 | agents-install-merge-guard | distribution safety | 2026-11-27 | active | Project sync had no machine-enforced check/merge for `AGENTS.md`: `--force` copied source bytes over any target file, and `.claude/settings.json` merged only without `--force`, so local H2 sections and custom `permissions` were lost unless the operator backed them up by hand. The target installer now checks an existing `AGENTS.md` before writing: identical is a no-op, local headings (H2-H6) together with their preceding `<!-- -->` markers are merged into the new contract, and any other difference is a conflict that fails the install with the file untouched, even under `--force`. Settings are always merged, including `--force`; a malformed settings file raises an explicit error instead of being overwritten. `install:verify` covers merge, conflict, dry-run preview, and settings preservation under force; verified on real projects with AOCI sections and custom permissions. Package version moves to 0.10.1. |

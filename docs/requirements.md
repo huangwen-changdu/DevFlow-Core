@@ -83,6 +83,7 @@ open -> designed -> planned -> built -> landed
 | 2026-12-02 | 让 AI 沿证据继续调查、在澄清时用领域技能给出技术建议、在获批范围内处理并验证局部执行偏差 | 用户请求 | C | - | landed | `npm run verify:all` 通过，含 trigger 27 场景、scenario 35 场景、host 8 适配、路由与双镜像校验。场景 1I 覆盖合并确认与审批边界，场景 2F 覆盖局部修正和 `BUILD_BLOCKED` 反例 | 2026-12-02 |
 | 2026-12-16 | 委托/派发任务入口：新增 `Direct` / `Dispatched` 两入口，派发工单即 contract，跳过 Brainstorm/Spec/Plan 审批与 A/B/C，保留 Cut/Prove/Record 与 proof tier；未决、越界、受保护面未授权、Cut/Proof 阻断回 dispatcher；新增 `dispatched-work.md` 参考，同步 AGENTS/CLAUDE/命令/指令/prompt/CodeBuddy/hook/DSH 预设、路由图与双镜像，校验器加 Dispatched 契约断言 | 派发工单（MOSS/Orca） | C | - | landed | `npm run verify:all` EXIT=0 逐项：test PASS（22 runtime 文件/39 卡）、learn PASS、scenario:coverage PASS、trigger PASS、host PASS（8 适配器，含新增 dispatched 能力）、install PASS、user PASS、debt/review/spec/plan/index/audit/doctor PASS、capability:verify PASS、capability:eval Judgment PASS、budget PASS、docs PASS、route PASS（含 Dispatched 边）、smallfix PASS；`AGENTS.md` 8185/8192 字节；source + Codex 副本 + DSH 资产逐字节一致；新增断言覆盖工单字段、dispatcher 回报、只读不改、Cut/Prove/Record 与 proof tier 不降 | 2026-12-16 |
 | 2026-12-26 | 开工前用人话复述目标、验收和可能误解处。新修复保留自动回归用例，支持按范围补测历史缺陷 | 用户请求 | C | - | built | 已更新通用流程、台账命令与插件副本。按用户要求，最终版本未运行测试 | 2026-12-26 |
+| 2026-12-28 | 将五遍工作法融入现有开发流程。开工对齐目的、验收和决定权限，主动评估优化机会，交付核对实际效果 | 用户确认 | C | - | landed | `npm run verify:all` 通过。test、learn、scenario、trigger（28 场景）、host、install、user、debt、review、spec、plan、index、audit、doctor、capability:verify/eval（含 1H、1J）、budget、docs、route、smallfix 均通过。临时副本删除三处关键规则均触发失败。实际返工变化未测量 | 2026-12-28 |
 
 ## 维护机制
 

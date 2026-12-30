@@ -138,9 +138,7 @@ Other `.js` files under `scripts/` are DevFlow-Core maintainer checks, installer
 
 ## Runtime Flow
 
-Before editing a new direct request, the agent restates the problem, what success looks like and the most likely misunderstanding in a few plain sentences. This also covers small fixes. Clear work proceeds under the existing approval rules. A correction gets a fresh restatement. A request to restate only stops before tools or edits. Questions, unchanged continuations and dispatched tickets skip this step.
-
-> 你想让账单在没有订单时也能打开。空账单应该显示 0，有订单时金额保持原样。我理解这次只改显示，结算规则照旧。
+See [五遍工作法：用户与 AI 如何对齐开发任务](docs/five-pass-workflow.md) for a worked example of agreeing on the goal, decision boundaries and evidence of success.
 
 | Route | Use When | Flow |
 |---|---|---|
@@ -313,7 +311,7 @@ Development requests still start at `devflow-core`. The one-question interview b
 Every design or plan must include:
 
 ```text
-Goal: what to solve
+Goal: what to solve and why
 Smallest useful plan: why this is the smallest useful solution now
 Not doing: what is explicitly cut
 Impact: modules/files/behavior involved
@@ -326,7 +324,7 @@ Every completion claim must include:
 
 ```text
 Command: <actual command run>
-Result: <key output summary>
+Result: <observed effect against the original purpose, evidence and limits>
 Adversarial review: <acceptance criteria, regressions, activation paths, and proof coverage checked>
 Judgment: PASS / FAIL / BLOCKED
 ```
