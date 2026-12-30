@@ -94,30 +94,12 @@ Suggested next action: <manual action for the user, or none>
 
 `Suggested next action` and the `Necessary adjustments and fixes` list are advice only. The list is the actionable projection of the reported findings and unease decisions: a high-risk unease decision appears with `suggested minimal fix: do not proceed` and its verification is the user's confirmation. Do not automatically edit files, create tasks, invoke another skill, or change lifecycle state.
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "There is no proof of a problem." | Name the uncertainty instead of inventing certainty. |
-| "A hypothesis is enough." | Label hypotheses as inference and show their evidence gap. |
-| "The default questions are enough." | Answer each explicit user question too. |
-| "Another skill has a status." | Do not read or change that status. |
-| "The implementation is reasonable." | Reasonable defaults are still unconfirmed decisions; run the unease check. |
-| "Tests pass, so requirements are met." | Tests prove encoded behavior, not that the user confirmed its business rule. |
-| "It is only a UI detail." | Classify impact first; ordering, filters, defaults, and empty states can change user outcomes. |
-| "The findings already say what is wrong." | A finding describes the fault; the adjustments and fixes list states the smallest necessary change, why it matters, and how to verify it. |
-| "Nothing needs fixing, so the list can be omitted." | Write `none` with the reviewed evidence instead of dropping the section. |
-
 ## Verification
 
 Before leaving this skill, confirm:
 
-- [ ] The user explicitly requested find-fault review.
-- [ ] All three default questions were answered.
-- [ ] Each round reported its findings and progress before the next round started.
-- [ ] Each user-supplied question was answered.
-- [ ] Facts, inference, unknowns, confidence, next steps, and limitations are visible.
-- [ ] The `Necessary adjustments and fixes` list is present, traces every item to a reported finding or unease decision, gives severity, why it is necessary, a minimal fix, and a verification step, and writes `none` when nothing requires a change.
-- [ ] For implemented targets, the unease check ran and every material unconfirmed decision has risk, rationale, confirmation question, and temporary recommendation.
-- [ ] High-risk unease decisions are not presented as fully requirement-complete; medium-risk decisions are marked `pending confirmation`.
-- [ ] No lifecycle state, code, or other skill was changed or invoked.
+- [ ] Explicit find-fault request confirmed: all three default questions and every user-supplied question answered, with each round reporting findings before the next starts.
+- [ ] Findings separate facts, inference, unknowns, confidence, and evidence gaps; implemented targets include the unease check with risk, rationale, confirmation question, and temporary recommendation per material unconfirmed decision (high risk not called requirement-complete, medium marked `pending confirmation`).
+- [ ] `Necessary adjustments and fixes` is present with items traced to reported findings or unease decisions (severity, why necessary, minimal fix, verification) or `none` with reviewed evidence.
+- [ ] Read-only boundary held: no lifecycle state, code, or other skill was changed or invoked; output matches Required Output.
+

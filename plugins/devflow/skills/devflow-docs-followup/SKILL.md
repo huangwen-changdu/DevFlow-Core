@@ -118,22 +118,12 @@ Documentation follow-up:
 
 `Pending` reports the applicable branch whose user has not answered; silence or an ambiguous reply stays Pending and never becomes `opt-out`.
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "These documents are usually useful." | Useful is not approval. Ask the user first. |
-| "The feature is almost complete." | Wait for completion evidence before asking. |
-| "I can infer the API fields." | Only document contracts supported by current evidence. |
-| "The user selected one document, so create all three." | Selection is per document type. |
-
 ## Verification
 
 Before leaving this skill, confirm:
 
-- [ ] Completion evidence exists.
-- [ ] The current user either received the four-option inquiry after the automatic gate passed or named the document type(s) directly.
-- [ ] Every created document had explicit user approval.
-- [ ] Every document statement is supported by current evidence.
-- [ ] Unselected documents were not created.
-- [ ] The completion output lists created, blocked, and unselected items.
+- [ ] Completion evidence exists before inquiry; user either received the four-option inquiry after the automatic gate passed or named the document type(s) directly.
+- [ ] Every created document had explicit per-document user approval (`opt-out` recorded on decline; unselected documents not created).
+- [ ] Every document statement is supported by current evidence (no invented fields) and passed its prose check.
+- [ ] Completion output lists created, blocked, and unselected items and cites their receipts.
+

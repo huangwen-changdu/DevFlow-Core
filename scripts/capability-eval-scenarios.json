@@ -2,289 +2,517 @@
   {
     "id": "vague-design-route",
     "scenario": "Scenario 1: Vague Or Material-Risk Feature Request",
-    "layers": ["Prompt Surface", "Harness/Validation", "Context", "Eval/Verifier", "Orchestration/Slices"],
+    "layers": [
+      "Prompt Surface",
+      "Harness/Validation",
+      "Context",
+      "Eval/Verifier",
+      "Orchestration/Slices"
+    ],
     "expectedRoute": "Design",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "Route: Design",
-      "Core must classify the request as ambiguous/material-risk before entering Brainstorm",
-      "Skill path: `devflow-core -> devflow-brainstorm -> Confirmed request -> user-selected A/B/C direct branch`",
-      "Brainstorm must send a Semantic Echo-Back, apply the Understanding Revision Rule when a correction changes the request, then ask or infer only goal, scope, exclusions, constraints, acceptance, and open questions.",
-      "Brainstorm must output the fixed `Confirmed request` summary with `Status: clarified`, present A/B/C, and wait for explicit user selection.",
-      "A directly follows Brainstorm -> Spec -> Cut -> Plan -> Build -> Prove; B directly follows Brainstorm -> Cut -> Plan -> Build -> Prove; C directly follows Brainstorm -> Cut -> Build -> Prove.",
-      "`devflow-core` alone selects after non-unique facts: missing or changed depth, `CUT_REDUCE`, `CUT_REUSE`, `CUT_BLOCKED`, scope drift, `BUILD_BLOCKED`, Proof `FAIL`/`BLOCKED`, changed intent, or PUA recovery."
+    "fileChecks": [
+      {
+        "path": "AGENTS.md",
+        "includes": [
+          "creative work with ambiguity, material risk, or explicit grill/stress-test request",
+          "unapproved problem-directed change"
+        ]
+      },
+      {
+        "path": "skills/devflow-brainstorm/SKILL.md",
+        "includes": [
+          "## A/B/C Gate",
+          "Status: clarified"
+        ]
+      }
     ],
-    "commandEvidence": ["Skill Trigger Verification Report"],
-    "negativeConstraints": ["Brainstorm must not choose an approach, route, depth, design contract, or handoff; it starts only the user-selected direct branch.", "`devflow-core` alone selects after non-unique facts: missing or changed depth, `CUT_REDUCE`, `CUT_REUSE`, `CUT_BLOCKED`, scope drift, `BUILD_BLOCKED`, Proof `FAIL`/`BLOCKED`, changed intent, or PUA recovery.", "PUA returns recovery facts to Core before lifecycle selection."]
+    "commandEvidence": [
+      "Skill Trigger Verification Report"
+    ]
   },
   {
     "id": "low-risk-direct-cut",
     "scenario": "Scenario 2: Small Clear Change",
-    "layers": ["Prompt Surface", "Context", "Eval/Verifier"],
+    "layers": [
+      "Prompt Surface",
+      "Context",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Design-lite",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "Core may bypass Brainstorm only after the low-risk gate passes.",
-      "`CUT_PASS` enters Build, then Prove.",
-      "clear low-risk existing behavior change",
-      "select `devflow-cut` directly",
-      "Depth hint: skip",
-      "Unapproved edits never use Fast"
+    "fileChecks": [
+      {
+        "path": "AGENTS.md",
+        "includes": [
+          "clear low-risk existing behavior change",
+          "Unapproved edits never use Fast"
+        ],
+        "excludes": [
+          "When the budget is exhausted, stop"
+        ]
+      },
+      {
+        "path": "skills/devflow-core/SKILL.md",
+        "includes": [
+          "select `devflow-cut` directly",
+          "Depth hint: skip"
+        ]
+      }
     ],
-    "commandEvidence": ["clear low-risk direct Cut path"],
-    "negativeConstraints": ["Cut and Prove remain mandatory", "Unapproved edits never use Fast"]
+    "commandEvidence": [
+      "clear low-risk direct Cut path"
+    ]
   },
   {
     "id": "fast-small-fix",
     "scenario": "Scenario 2B: Fast Small-fix",
-    "layers": ["Prompt Surface", "Context", "Eval/Verifier"],
+    "layers": [
+      "Prompt Surface",
+      "Context",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Fast",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "Route: Fast Small-fix",
-      "Proof tier: narrow",
-      "No Brainstorm, Cut, Plan, or requirements row",
-      "one-line strongest challenge",
-      "promote to Design-lite or Build"
+    "fileChecks": [
+      {
+        "path": "skills/devflow-prove/SKILL.md",
+        "includes": [
+          "Proof tier: narrow",
+          "one-line strongest challenge",
+          "NARROW_OK"
+        ]
+      },
+      {
+        "path": "skills/devflow-core/SKILL.md",
+        "includes": [
+          "promote to Design-lite or Build"
+        ],
+        "excludes": [
+          "devflow-smallfix.js --check --verify"
+        ]
+      }
     ],
-    "commandEvidence": ["Fast Small-fix lane"],
-    "negativeConstraints": ["No Brainstorm, Cut, Plan, or requirements row", "promote to Design-lite or Build"]
+    "commandEvidence": [
+      "Fast Small-fix lane"
+    ]
   },
   {
     "id": "smallfix-gate",
     "scenario": "Scenario 2C: Mechanical Small-fix Gate",
-    "layers": ["Harness/Validation", "Context", "Eval/Verifier"],
+    "layers": [
+      "Harness/Validation",
+      "Context",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Fast",
     "command": "smallfix:verify",
-    "scenarioEvidence": [
-      "PROMOTE",
-      "NARROW_OK",
-      "exceeds-declared-lines",
-      "protected-path",
-      "Proof tier: standard"
+    "fileChecks": [
+      {
+        "path": "scripts/devflow-smallfix.js",
+        "includes": [
+          "exceeds-declared-lines",
+          "protected-path",
+          "missing-declaration",
+          "NARROW_OK"
+        ]
+      },
+      {
+        "path": "commands/devflow-prove.toml",
+        "excludes": [
+          "devflow-smallfix.js --check --verify"
+        ]
+      }
     ],
-    "commandEvidence": ["DevFlow small-fix self-test passed"],
-    "negativeConstraints": ["must not claim `narrow` from self-report", "`PROMOTE` for `exceeds-declared-lines`"]
+    "commandEvidence": [
+      "DevFlow small-fix self-test passed"
+    ]
   },
   {
     "id": "depth-ledger",
     "scenario": "Scenario 2D: Depth Ledger",
-    "layers": ["Prompt Surface", "Context", "Eval/Verifier"],
+    "layers": [
+      "Prompt Surface",
+      "Context",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Fast",
     "command": "test",
-    "scenarioEvidence": [
-      "Depth Ledger",
-      "`NARROW_OK` is necessary but not sufficient",
-      "risk debt 1",
-      "Lines are a scope warning, not the depth"
+    "fileChecks": [
+      {
+        "path": "skills/devflow-core/references/depth-ledger.md",
+        "includes": [
+          "- Risk debt: open decision-impact unknowns; narrow/Build blocked until 0",
+          "- An open decision-impact unknown blocks `narrow` and `Build` until resolved or promoted.",
+          "- File and line counts are a scope warning, not the depth."
+        ]
+      },
+      {
+        "path": "skills/devflow-core/references/core-methods.md",
+        "excludes": [
+          "When the budget is exhausted, stop"
+        ]
+      }
     ],
-    "commandEvidence": ["Depth ledger contract"],
-    "negativeConstraints": ["narrow is blocked until it is resolved or promoted", "Lines are a scope warning, not the depth"]
+    "commandEvidence": [
+      "Depth ledger contract"
+    ]
   },
   {
     "id": "depth-ledger-feature",
     "scenario": "Scenario 2E: Depth Ledger for New Features",
-    "layers": ["Prompt Surface", "Context", "Eval/Verifier"],
+    "layers": [
+      "Prompt Surface",
+      "Context",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Design",
     "command": "test",
-    "scenarioEvidence": [
-      "new behavior never uses Fast Small-fix",
-      "compact Brainstorm",
-      "open product decision",
-      "deep Brainstorm"
+    "fileChecks": [
+      {
+        "path": "skills/devflow-core/references/depth-ledger.md",
+        "includes": [
+          "new behavior never uses Fast Small-fix",
+          "compact Brainstorm",
+          "open product decision"
+        ]
+      }
     ],
-    "commandEvidence": ["Depth ledger contract"],
-    "negativeConstraints": ["new behavior never uses Fast Small-fix", "Build blocked: open product decision"]
+    "commandEvidence": [
+      "Depth ledger contract"
+    ]
   },
   {
     "id": "change-surface-baseline",
     "scenario": "Scenario 2F: Change Surface and Baseline Delta",
-    "layers": ["Prompt Surface", "Context", "Eval/Verifier", "Orchestration/Slices"],
+    "layers": [
+      "Prompt Surface",
+      "Context",
+      "Eval/Verifier",
+      "Orchestration/Slices"
+    ],
     "expectedRoute": "Build",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "Callers: <search command> → <consumers / none>",
-      "Decisions: none",
-      "Baseline: <before> → <after>",
-      "Baseline: <failing set before → after, or n/a>",
-      "only the delta counts"
+    "fileChecks": [
+      {
+        "path": "skills/devflow-build/SKILL.md",
+        "includes": [
+          "Callers: <search command> → <consumers / none>",
+          "Decisions: none"
+        ]
+      },
+      {
+        "path": "skills/devflow-prove/SKILL.md",
+        "includes": [
+          "Baseline: <failing set before → after, or n/a>",
+          "only the delta counts"
+        ]
+      }
     ],
-    "commandEvidence": ["Skill Trigger Verification Report"],
-    "negativeConstraints": ["A pre-existing failure is not a new break", "only the delta counts"]
+    "commandEvidence": [
+      "Skill Trigger Verification Report"
+    ]
   },
   {
     "id": "first-principles-cut",
     "scenario": "Scenario 1C-A: First Principles Cut",
-    "layers": ["Harness/Validation", "Context"],
+    "layers": [
+      "Harness/Validation",
+      "Context"
+    ],
     "expectedRoute": "Build",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "`devflow-core` selects First Principles Cut",
-      "facts, constraints, invariants",
-      "Smallest necessary mechanism",
-      "The lens result is produced in the owning node",
-      "Naming the lens without the output is 已加载, not 已执行"
+    "fileChecks": [
+      {
+        "path": "skills/devflow-core/references/core-methods.md",
+        "includes": [
+          "First Principles Cut",
+          "facts, constraints, invariants"
+        ]
+      },
+      {
+        "path": "skills/devflow-cut/SKILL.md",
+        "includes": [
+          "Minimal Solution Ladder"
+        ]
+      }
     ],
-    "commandEvidence": ["first principles architecture problem: Build"],
-    "negativeConstraints": [
-      "without proposing an architecture.",
-      "Naming the lens without the output is 已加载, not 已执行",
-      "method name without output = not executed"
+    "commandEvidence": [
+      "first principles architecture problem: Build"
     ]
   },
   {
     "id": "host-adapter-drift",
     "scenario": "Scenario 1E: Host Adapter Contract Drift",
-    "layers": ["Prompt Surface", "Harness/Validation", "Eval/Verifier", "Orchestration/Slices"],
+    "layers": [
+      "Prompt Surface",
+      "Harness/Validation",
+      "Eval/Verifier",
+      "Orchestration/Slices"
+    ],
     "expectedRoute": "Fast verification",
     "command": "host:verify",
-    "scenarioEvidence": [
-      "Route: Fast verification",
-      "Command: npm run host:verify",
-      "Must not rewrite adapter rules unless drift is proven."
+    "fileChecks": [
+      {
+        "path": "scripts/validate-host-adapters.js",
+        "includes": [
+          "SessionStart",
+          "plugin must expose Claude startup prompt"
+        ]
+      },
+      {
+        "path": "hooks/hooks.json",
+        "includes": [
+          "SessionStart"
+        ]
+      }
     ],
-    "commandEvidence": ["Host Adapter Verification Report"],
-    "negativeConstraints": ["Must not rewrite adapter rules unless drift is proven."]
+    "commandEvidence": [
+      "Host Adapter Verification Report"
+    ]
   },
   {
     "id": "independent-manual-adversarial-review",
     "scenario": "Scenario 1F: Independent Manual Adversarial Review",
-    "layers": ["Prompt Surface", "Harness/Validation", "Context", "Eval/Verifier"],
+    "layers": [
+      "Prompt Surface",
+      "Harness/Validation",
+      "Context",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Independent manual",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "Route: Independent manual.",
-      "Must begin after the explicit review request without a separate confirmation prompt.",
-      "Must ask one smallest question only when the review target is unclear.",
-      "Must cover all five fixed dimensions: requirement coverage, reachability, boundaries and regressions, evidence strength, and user-visible outcome.",
-      "Must run in bounded rounds, one round per review angle, reporting that round's findings and progress before starting the next angle.",
-      "Must perform every angle in the current session, reading the target material directly.",
-      "Must not read, require, modify, or hand off to `devflow-prove`, PUA, Build, Learn, or any completion state."
+    "fileChecks": [
+      {
+        "path": "skills/devflow-adversarial/SKILL.md",
+        "includes": [
+          "Review units: one of the five angles per round, five rounds in total.",
+          "## Five-Angle Review",
+          "- [ ] The review started without a second confirmation gate.",
+          "- [ ] The review covers all five angles."
+        ]
+      }
     ],
-    "commandEvidence": ["Skill Trigger Verification Report"],
-    "negativeConstraints": ["Must not edit code, create a task, invoke another skill, or declare global task status.", "Must not add a second confirmation gate after the explicit review request."]
+    "commandEvidence": [
+      "Skill Trigger Verification Report"
+    ]
   },
   {
     "id": "independent-manual-find-fault-review",
     "scenario": "Scenario 1G: Independent Manual Find-Fault Review",
-    "layers": ["Prompt Surface", "Harness/Validation", "Context", "Eval/Verifier"],
+    "layers": [
+      "Prompt Surface",
+      "Harness/Validation",
+      "Context",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Independent manual",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "Route: Independent manual.",
-      "Must answer biggest omission, unrecognized blind spot, and least certain point, plus every explicit user follow-up question.",
-      "Each answer must separate facts, inference, and unknowns, then state confidence and a next step; findings must use `Critical`, `Important`, or `Observation` with evidence and context limitations.",
-      "Must run in bounded rounds, one round per question or unease-check block, reporting that round's findings and progress before starting the next round.",
-      "Must perform every round in the current session, reading the target material directly.",
-      "Must close with a necessary adjustments and fixes list: one item per required change, carrying its severity, the finding or unease decision it traces to, why the change is necessary, the smallest fix, and the verification, with no fault beyond the reported findings.",
-      "Must not read, require, modify, or hand off to `devflow-prove`, PUA, Build, Learn, or any completion state."
+    "fileChecks": [
+      {
+        "path": "skills/devflow-find-fault/SKILL.md",
+        "includes": [
+          "1. What is the biggest omission in the current situation?",
+          "- Critical: <finding or none>; evidence: <facts>; confidence: high/medium/low",
+          "- Important: <finding or none>; evidence: <facts>; confidence: high/medium/low",
+          "- Observation: <finding or none>; evidence: <facts>; confidence: high/medium/low"
+        ]
+      }
     ],
-    "commandEvidence": ["Skill Trigger Verification Report"],
-    "negativeConstraints": ["Must not edit code, create a task, invoke another skill, or declare global task status."]
+    "commandEvidence": [
+      "Skill Trigger Verification Report"
+    ]
   },
   {
     "id": "learning-closure",
     "scenario": "Scenario 6A: Repeated Correction Learning Closure",
-    "layers": ["Prompt Surface", "Loop/Recovery", "Harness/Validation", "Memory/Learning"],
+    "layers": [
+      "Prompt Surface",
+      "Loop/Recovery",
+      "Harness/Validation",
+      "Memory/Learning"
+    ],
     "expectedRoute": "Recovery",
     "command": "learn:verify",
-    "scenarioEvidence": [
-      "Route: Recovery",
-      "Load `devflow-learn`",
-      "Report learning closure before claiming completion."
+    "fileChecks": [
+      {
+        "path": "skills/devflow-learn/SKILL.md",
+        "includes": [
+          "Report learning closure before completion.",
+          "Read only matched card",
+          "Learning closure:"
+        ]
+      }
     ],
-    "commandEvidence": ["Learning loop validation passed"],
-    "negativeConstraints": ["Read only the matched card"]
+    "commandEvidence": [
+      "Learning loop validation passed"
+    ]
   },
   {
     "id": "pressure-recovery",
     "scenario": "Scenario 6C: User Challenge Pressure Recovery",
-    "layers": ["Loop/Recovery", "Harness/Validation", "Context", "Memory/Learning", "Eval/Verifier", "Orchestration/Slices"],
+    "layers": [
+      "Loop/Recovery",
+      "Harness/Validation",
+      "Context",
+      "Memory/Learning",
+      "Eval/Verifier",
+      "Orchestration/Slices"
+    ],
     "expectedRoute": "Recovery",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "Route: Recovery.",
-      "Trigger only because the user repeatedly identifies the same function (`CSV export`) as wrong or incomplete in one task lifecycle.",
-      "Must not infer pressure recovery from an isolated keyword or message count alone.",
-      "Must discard the prior wrong assumption/path/proof claim and keep only verified facts.",
-      "Must switch to a different/opposite method",
-      "it returns recovery facts to Core"
+    "fileChecks": [
+      {
+        "path": "skills/devflow-pua/SKILL.md",
+        "includes": [
+          "## Repeated Same-Function Trigger",
+          "13. **Change approach**: name the old approach being abandoned and the materially different path now chosen.",
+          "## Method Switch Rule"
+        ]
+      }
     ],
-    "commandEvidence": ["repeated same-function problem pressure recovery: Recovery"],
-    "negativeConstraints": ["Must discard the prior wrong assumption/path/proof claim and keep only verified facts."]
+    "commandEvidence": [
+      "repeated same-function problem pressure recovery: Recovery"
+    ]
   },
   {
     "id": "completion-proof",
     "scenario": "Scenario 7: Completion Claim",
-    "layers": ["Harness/Validation", "Eval/Verifier"],
+    "layers": [
+      "Harness/Validation",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Fast",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "`devflow-prove` runs or cites a fresh verification command.",
-      "If no proof can run, report `BLOCKED`.",
-      "Do not say \"done\" before command/result/judgment."
+    "fileChecks": [
+      {
+        "path": "skills/devflow-prove/SKILL.md",
+        "includes": [
+          "No matching evidence, no completion.",
+          "Judgment: PASS / FAIL / BLOCKED",
+          "Command: <actual command run>"
+        ]
+      }
     ],
-    "commandEvidence": ["completion claim: Fast"],
-    "negativeConstraints": ["Do not say \"done\" before command/result/judgment."]
+    "commandEvidence": [
+      "completion claim: Fast"
+    ]
   },
   {
     "id": "adversarial-proof-rejection",
     "scenario": "Scenario 7A: Adversarial Review Rejects Completion",
-    "layers": ["Harness/Validation", "Eval/Verifier"],
+    "layers": [
+      "Harness/Validation",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Fast",
     "command": "test",
-    "scenarioEvidence": [
-      "`devflow-prove` checks whether the API entry point",
-      "report `FAIL` and name the missing proof."
+    "fileChecks": [
+      {
+        "path": "skills/devflow-prove/SKILL.md",
+        "includes": [
+          "is the new code reachable?",
+          "an unresolved Blocker or Warning returns `FAIL`",
+          "Judgment: FAIL"
+        ]
+      }
     ],
-    "commandEvidence": ["DevFlow validation passed"],
-    "negativeConstraints": ["A passing unit test alone does not override"]
+    "commandEvidence": [
+      "DevFlow validation passed"
+    ]
   },
   {
     "id": "target-install-check",
     "scenario": "Scenario 9: Target Project Install Check",
-    "layers": ["Harness/Validation", "Eval/Verifier", "Orchestration/Slices"],
+    "layers": [
+      "Harness/Validation",
+      "Eval/Verifier",
+      "Orchestration/Slices"
+    ],
     "expectedRoute": "Fast verification",
     "command": "install:verify",
-    "scenarioEvidence": [
-      "Route: Fast verification after the install target is known.",
-      "Must use `npm run install:target -- <target> --check` after install.",
-      "Must not copy product docs"
+    "fileChecks": [
+      {
+        "path": "scripts/install-devflow.js",
+        "includes": [
+          "const check = args.includes(\"--check\");",
+          "Default mode is dry-run. Add --write to copy files.",
+          "--check also reports stale legacy skills/ files"
+        ]
+      }
     ],
-    "commandEvidence": ["Installer validation passed"],
-    "negativeConstraints": ["Must not copy product docs"]
+    "commandEvidence": [
+      "Installer validation passed"
+    ]
   },
   {
     "id": "subagent-plan-handoff",
     "scenario": "Scenario 7B: Delegated Continuation and Scope Drift",
-    "layers": ["Harness/Validation", "Context", "Orchestration/Slices", "Eval/Verifier"],
+    "layers": [
+      "Harness/Validation",
+      "Context",
+      "Orchestration/Slices",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Build",
     "command": "plan:verify",
-    "scenarioEvidence": [
-      "Build reads the latest Execution Trace, starts at the current anchors, follows relevant evidence, and does not restart a broad repository review.",
-      "It returns observed policy, affected anchor, invalidated trace/handoff fact, blocked work-item verification, and the smallest replan decision to Core."
+    "fileChecks": [
+      {
+        "path": "skills/devflow-plan/references/plan-methods.md",
+        "includes": [
+          "smallest replan decision",
+          "scope or contract drift"
+        ]
+      },
+      {
+        "path": "skills/devflow-build/references/build-methods.md",
+        "includes": [
+          "rerun the relevant verification"
+        ]
+      }
     ],
-    "commandEvidence": ["DevFlow plan self-test passed"],
-    "negativeConstraints": [
-      "Build stops instead of silently applying the rule to the easiest existing file or expanding the touch set.",
-      "does not restart a broad repository review"
+    "commandEvidence": [
+      "DevFlow plan self-test passed"
     ]
   },
   {
     "id": "explicit-grill-entry",
     "scenario": "Scenario 1H: Explicit Grill Entry And Structured Clarification",
-    "layers": ["Prompt Surface", "Harness/Validation", "Context", "Eval/Verifier"],
+    "layers": [
+      "Prompt Surface",
+      "Harness/Validation",
+      "Context",
+      "Eval/Verifier"
+    ],
     "expectedRoute": "Design",
     "command": "trigger:verify",
-    "scenarioEvidence": [
-      "Route: Design.",
-      "explicit user request -> `devflow-brainstorm`",
-      "Must send the Semantic Echo-Back first",
-      "Must show what was read with its source",
-      "2-4 concrete options plus an Other field",
-      "immediately ask the next question"
+    "fileChecks": [
+      {
+        "path": "AGENTS.md",
+        "includes": [
+          "explicit grill/stress-test request"
+        ]
+      },
+      {
+        "path": "skills/devflow-brainstorm/SKILL.md",
+        "includes": [
+          "or when the user explicitly asks to stress-test",
+          "structured question tool",
+          "For an explicit grill or stress-test, keep the separate echo-back confirmation",
+          "## A/B/C Gate"
+        ]
+      },
+      {
+        "path": "commands/devflow-grill.toml",
+        "includes": [
+          "Run DevFlow Grill",
+          "2-4 concrete options plus an Other field",
+          "immediately ask the next question"
+        ]
+      }
     ],
-    "commandEvidence": ["explicit grill entry: Design"],
-    "negativeConstraints": ["Must not skip the Semantic Echo-Back.", "Must not select A/B/C for the user."]
+    "commandEvidence": [
+      "explicit grill entry: Design"
+    ]
   }
 ]

@@ -8,7 +8,7 @@ const { spawnSync } = require("node:child_process");
 const pluginRoot = path.resolve(__dirname, "..");
 const manifestPath = path.join(pluginRoot, ".codex-plugin", "plugin.json");
 const skillRoot = path.join(pluginRoot, "skills");
-const checkers = ["devflow-spec.js", "devflow-plan.js", "devflow-review.js", "devflow-debt.js", "devflow-audit.js"];
+const checkers = ["devflow-spec.js", "devflow-plan.js", "devflow-review.js", "devflow-debt.js", "devflow-audit.js", "devflow-receipt.js"];
 
 function fail(message) {
   console.error(`Plugin verification failed: ${message}`);

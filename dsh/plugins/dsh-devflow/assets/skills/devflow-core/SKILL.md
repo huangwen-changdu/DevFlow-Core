@@ -5,13 +5,11 @@ description: "Use when starting development work, routing Problem, Fast, Design-
 
 # DevFlow Core
 
-Core routes non-unique returns. Skills follow the A/B/C success edges directly.
-
-Before a new Direct change use the plain-language restatement in `core-methods.md` once, including Small-fix and approved work. For bugs apply its automated regressions rule.
+Core routes non-unique returns. Skills follow the A/B/C success edges directly. Before a new Direct change use the plain-language restatement in `core-methods.md` once; for bugs apply its automated regressions rule.
 
 ## Activation Evidence
 
-For disputed routes, Design, Build or on request emit the block. Otherwise use one line: `Route: <route> · proof tier: <tier>`.
+Disputed route, Design, Build, or on request: emit block; else one line `Route: <route> · proof tier: <tier>`.
 
 ```text
 Skill Activation: devflow-core
@@ -27,27 +25,23 @@ Next skill: <skill name or none>
 Status: none | ▸ devflow · <node> → <next> · awaiting approval
 ```
 
-A status line never stands alone: while a DevFlow lifecycle node is active, merge it into the same fenced receipt block at the end of the message, as `▸ devflow · <node> → <next> · awaiting approval`, and only when the user must decide. Keep progress visible: maintain a `todo_write` list with one item per active work unit (lifecycle node, background job, or subagent), marking it `completed` the moment it settles, and use `create_goal` for the session's long-running objective.
+On user decision merge it into the same fenced receipt block. Keep progress visible: maintain a `todo_write` list with one item per active work unit.
 
 ## Delivery Surfaces
 
-Final artifacts and their wrappers — titles, filenames, body text, comments, tags, commits, PR text, documents, and handoffs — describe the accepted final state, assuming the reader did not see this session; rejected session-only alternatives, intermediate attempts, and wording corrections stay control data.
-
-For each surface, decide whether a session-less reader needs the information: keep an exclusion only when omission would make the artifact inaccurate, unsafe, misleading, or incompatible, or when this surface must explain a real change from the committed or user-approved baseline. Regenerate high-salience names, titles, and openings from the positive target instead of editing rejected wording, and never write an absent option as a labeled absence. Keep real baseline changes, executed external actions, required technical names, diagnostics, tests, and pre-existing user changes.
-
-Before completion, reread every user-visible surface and wrapper, including filenames, metadata, and hook rewrites, and recheck after any content change. Keep unrelated changes out of this task's commit, PR, or handoff; keep comparisons, quotations, audits, or migration notes only when the user asked or the surface requires them.
+Final artifacts and wrappers describe the accepted final state for a reader who did not see this session; rejected alternatives and wording corrections stay out unless omission misleads or breaks compatibility.
+Keep real baseline changes, executed external actions, technical names, tests, and pre-existing user changes; never label an absent option.
+Reread bodies and wrappers before completion and after edits; keep unrelated changes out of commits, PRs, or handoffs.
 
 ## Context Map
 
-Read `skills/devflow-core/references/core-methods.md` before route selection. It supplies Method 0, shared route rules, and the owner map. Do not load all lifecycle references by default.
+Load by task, never the whole pack:
 
-Use Method 1 to guide discovery. Follow relevant evidence until you can decide or identify a material unknown.
+- Pure Q&A, lookup, and read-only verification (including an investigation-only Problem): read only relevant project facts/source, then answer. Load no lifecycle owner reference, `depth-ledger.md`, or scenario/mirror copies (rule questions read named owner files or checkers). Report only material unknowns.
+- Change routes and risk-gate decisions: Before a change route decision, read `skills/devflow-core/references/core-methods.md` (Method 1 discovery, Method 2 risk gate); after discovery read `skills/devflow-core/references/depth-ledger.md` once for the Depth Ledger. An open decision-impact unknown blocks narrow and Build.
+- `Dispatched` tickets only: load `references/dispatched-work.md` for ticket fields and delivery format.
 
-Read the narrowest relevant project facts and match `docs/features/INDEX.md` and `docs/plans/INDEX.md`. Open only the matched entry. Filter indexes over 40 rows with `node scripts/devflow-plan.js --index --query 关键词`. Recall matching learning and project knowledge. Discover and load external skills when their triggers match the current work, following Method 1. The selected-owner reference limit applies only to DevFlow lifecycle references.
-
-At handoff, the shared execution receipt (`core-methods.md`) explains this route, the preference application, and the recall outcome: cite which matched records actually changed a decision this session and where they were applied. A missing index, card, or knowledge pack is a non-blocking fact reported as such — it must never be reported as recalled, applied, or executed.
-
-Before a route-specific decision, load only the selected owner reference:
+Match `docs/features/INDEX.md` and `docs/plans/INDEX.md` (>40 rows: `node scripts/devflow-plan.js --index --query 关键词`), matched rows only; grep learning index for matched cards (`Scope: global` first, Read matched cards only). Load matching external skills via the host; the reference limit applies only to DevFlow lifecycle references (external skill content is outside the project-file read budget). Handoff uses the shared execution receipt in `core-methods.md` (Facts/Methods/Knowledge recall block): cite matched records that changed a decision; missing index/card is non-blocking, never reported as recalled.
 
 | Selected work | Required reference |
 |---|---|
@@ -57,52 +51,29 @@ Before a route-specific decision, load only the selected owner reference:
 | Prove or PUA | `skills/devflow-prove/references/proof-recovery-methods.md` |
 | Learn | `skills/devflow-learn/SKILL.md` |
 
-```text
-Facts: read/confirmed <files or commands>
-Methods: read/confirmed core-methods.md; selected owner references <paths or none>
-Knowledge recall: none / learning index + matched card / project knowledge entry + matched docs
-Skill Discovery: none / <skill-name> (matched: <why>)
-Unknowns: <none or specific unknown>
-```
-
 ## Routes
 
-Apply this precedence before choosing a route: explicit independent review -> investigation or pure inquiry -> approved scope -> risk gate -> lifecycle owner. For an explicit independent review, pick one owner from the Review Selector in `skill-guide.md`; a bare review asks one selector question and does not load `devflow-adversarial` and `devflow-find-fault` together by default. Do not route from keywords alone.
-Investigation-only reports remain a Problem exception and do not enter Brainstorm.
+Precedence: explicit independent review -> investigation or pure inquiry -> approved scope -> risk gate -> lifecycle owner. Explicit independent review picks one owner from `skill-guide.md` Review Selector; a bare review asks one selector question, never loading `devflow-adversarial` and `devflow-find-fault` together. Keywords are signals, not decisions. Investigation-only reports remain a Problem exception outside Brainstorm. Route table and gate conditions are owned by AGENTS.md Process/Flow.
 
 ### Dispatched Entry
 
-A coordinator ticket (MOSS/Orca dispatcher) with granted scope, exclusions, acceptance, and evidence is the contract: record `Entry: Dispatched`, skip Brainstorm, Spec, Plan approval, and A/B/C, and run Sense -> Cut -> (Plan only if several steps) -> Build -> Prove -> Record with proof tiers and the Fast gate unchanged. Missing authorization, decision-impact unknowns, un-granted protected surfaces, scope drift, blocked Cut/Build, and Proof FAIL/BLOCKED return facts plus options to the dispatcher, never the owner. Load `references/dispatched-work.md`; a read-only ticket never edits. A session facing the owner stays `Entry: Direct` with every STOP below.
+A coordinator ticket (MOSS/Orca) with granted scope, exclusions, and acceptance is the contract: record `Entry: Dispatched`, skip Brainstorm, Spec, Plan approval, and A/B/C, and run the Dispatched chain in Core Flow Map with tiers and Fast gates unchanged. Missing authorization, open decisions, un-granted protected surfaces, scope drift, blocked Cut/Build, and Proof FAIL/BLOCKED return facts and options to the dispatcher, never the owner. Fields/format: `references/dispatched-work.md`; a read-only ticket never edits; owner-present session stays `Entry: Direct` with STOPs.
 
-Brainstorm is required when any material risk or decision-impact uncertainty exists. A request may bypass Brainstorm only when all of these are true: clear goal, existing local behavior, one plausible path, local impact, reversible change, no security/data-loss/permission/contract risk, and quick proof. Any unknown or failed factor keeps Brainstorm. Skipping Brainstorm compresses analysis only; it never skips Cut or Prove. Unapproved edits never use Fast except through the Small-fix gate.
+Brainstorm is required when any material risk or decision-impact uncertainty exists; the seven low-risk and Small-fix budget conditions have their single owner in AGENTS.md Gate. Unapproved edits never use Fast except via Small-fix; Brainstorm bypass never skips Cut or Prove.
 
-Diagnose first. Declare the Small-fix budget only after finding the cause. A Fast Small-fix bypasses Brainstorm, Cut, and Plan only when all hold: an explicit fix/change request for existing behavior; a post-diagnosis declared budget with actual within it; reversible worktree or trivial revert; local impact; no protected surface (auth, permissions, payments, data migration/deletion, public API/contract, security, irreversible operations); no new dependency, abstraction, configuration surface, directory, or framework layer; one command verifies it. Any miss promotes to Design-lite or Build. The two-line intent and the diff are the approval boundary; a passing Small-fix has no STOP.
+Diagnose before declaring a Fast Small-fix budget; two-line intent and diff are the boundary; a passing Small-fix has no STOP. Before `Proof tier: narrow`, run resolved `devflow-smallfix.js` (Script Path Resolution in `core-methods.md`) as `node scripts/devflow-smallfix.js --check --declared-files <n> --declared-lines <n> --verify "<command>"` (`--help` prints flags). Only `NARROW_OK` + narrow Depth Ledger allows narrow; `PROMOTE`, missing checker, or failed run uses `standard` and promotes to Design-lite or Build. New behavior never uses Fast Small-fix.
 
-Before writing `Proof tier: narrow`, run `node scripts/devflow-smallfix.js --check --verify "<command>"`. Only `NARROW_OK` plus a narrow Depth Ledger permits narrow; `PROMOTE`, a missing checker, or a failed run uses `standard`. After diagnosis, declare expected files and lines in the two-line intent, then pass them as `--declared-files` and `--declared-lines`; actual above the declaration promotes, while file and line counts are warnings rather than hard caps. The checker measures the diff, blocks protected paths, deletions, binaries and manifest changes, and runs verification.
-
-### Depth Ledger
-
-After discovery, read `skills/devflow-core/references/depth-ledger.md` and record its four factors plus risk debt. Depth drives route and proof for both fixes and features: `narrow` -> Fast Small-fix or compact Brainstorm + Cut C; `standard` -> Design-lite/Build; `full` -> Design/Spec/Plan/full. New behavior never uses Fast Small-fix. An open decision-impact unknown blocks narrow and Build; line counts are warnings.
-
-| Route | Use when | Core action |
-|---|---|---|
-| Problem | A reported problem has no explicit fix request. | Prove facts first, then select later work only if a change is known. |
-| Fast | Pure answer, lookup, or verification; or a Small-fix that passes the gate. | Sense, then Fix and Prove at `narrow` only with checker `NARROW_OK`; otherwise `standard`. No Cut, Plan, or requirements row; promote when the estimate, protected surface, or verification fails. |
-| Design-lite | Existing feature, all seven low-risk conditions hold, not a Small-fix. | Record `Brainstorm required: no` and `Depth hint: skip`; state goal, acceptance, exclusions, and the requirement baseline (B IDs, invariants, edge cases); select Cut with Depth C, then Build and Prove at `standard`. |
-| Design | New requirement, behavior or architecture change, ambiguity, or multiple options. | Select Brainstorm; after confirmation its user-selected A/B/C path directly starts Spec or Cut; Prove at `standard` or `full`. |
-| Build | User asks to implement, fix, build, or land an approved change. | Select Cut, then Plan when construction needs several steps, then Build and Prove at `standard` or `full`. |
-| Recovery | Same target remains wrong after correction or proof failure. | Select PUA, consume recovery facts, then choose a different path. |
-
-Every creative or problem-directed change outside Fast Small-fix creates or updates one row in `docs/requirements.md`: Brainstorm writes `open` after request confirmation and depth choice, and Design-lite writes `open` with depth `C` when Brainstorm is skipped. Fast Small-fix creates no requirements row; every defect needs an automated regression and one `docs/hotfix-log.md` row naming it. Pure Q&A, lookup, read-only verification, and explicit independent reviews create no row.
+Non-Small-fix creative/problem changes keep one `docs/requirements.md` row (`open`, depth `C` for Design-lite); Fast Small-fix skips it. Defects keep a named regression and `docs/hotfix-log.md` row.
 
 ## Core Flow Map
 
 ```text
-Fast Small-fix success: Sense -> Fix -> Prove (narrow)
+Fast Small-fix success: Sense -> Diagnose -> Fix -> Prove (narrow)
 Skip-Brainstorm Design-lite success: Cut -> Build -> Prove
 A direct success: Brainstorm -> Spec -> Cut -> Plan -> Build -> Prove
 B direct success: Brainstorm -> Cut -> Plan -> Build -> Prove
 C direct success: Brainstorm -> Cut -> Build -> Prove
+Dispatched ticket success: Sense -> Cut -> (Plan only if several steps) -> Build -> Prove -> Record
 
 CUT_REDUCE, CUT_REUSE, CUT_BLOCKED, scope drift, BUILD_BLOCKED,
 Proof FAIL or BLOCKED, and PUA recovery -> Core selects the next owner or stop.
@@ -111,32 +82,24 @@ Small-fix estimate exceeded, protected surface, or verification failure -> promo
 
 ## Core Return Boundaries
 
-- Brainstorm returns only clarification or missing-depth facts; a selected depth directly starts A -> Spec or B/C -> Cut.
-- Spec directly sends an approved A-branch Spec to Cut; a non-success result returns facts to Core.
-- Cut directly sends `CUT_PASS` A/B to Plan or C to Build; `CUT_REDUCE`, `CUT_REUSE`, and `CUT_BLOCKED` return facts to Core.
-- Plan directly sends an approved A/B Plan to Build; scope-drift facts return to Core.
-- Build returns `BUILD_BLOCKED` for material drift or an execution blocker that cannot be resolved within the approved scope.
-- PUA returns recovery facts after its method switch.
-- Small-fix returns promotion facts to Core when its estimate, protected surface, or verification fails, or when `devflow-smallfix.js` returns `PROMOTE`; Core selects Design-lite or Build.
-- Prove returns PASS, FAIL, or BLOCKED for the selected tier and invokes Learn after a standard or full PASS; narrow records a one-line closure.
-
-Core selects only after a returned non-unique artifact. 🔴 CHECKPOINT — `CUT_REDUCE` and `CUT_REUSE` stop for user confirmation — or to the dispatcher under `Dispatched`. Independent `devflow-adversarial` and `devflow-find-fault` review current material only and do not enter lifecycle routing.
+- Brainstorm returns clarification or missing-depth facts only; selected depth starts A -> Spec or B/C -> Cut directly. Spec sends approved A Spec to Cut; non-success returns facts to Core.
+- Cut sends `CUT_PASS` A/B to Plan, C to Build; `CUT_REDUCE`/`CUT_REUSE`/`CUT_BLOCKED` return facts to Core. Plan sends approved A/B Plan to Build; scope-drift facts return to Core.
+- Build returns `BUILD_BLOCKED` on material drift or unresolvable in-scope blocker. PUA returns recovery facts after method switch. Small-fix returns promotion facts on estimate/protected-surface/verify failure or `PROMOTE` -> Core selects Design-lite or Build.
+- Prove returns PASS/FAIL/BLOCKED for the selected tier (Learn on standard/full PASS; one-line closure on narrow). Core selects only after a returned non-unique artifact; `CUT_REDUCE` and `CUT_REUSE` stop for user confirmation — or go to the dispatcher under `Dispatched`.
+- Independent `devflow-adversarial` and `devflow-find-fault` review current material only and stay outside lifecycle routing.
 
 ## Capability Dispatch
 
-- Small-fix: diagnose first, then a clear local reversible fix with one-command proof: record `Brainstorm required: no`, `Depth hint: skip`; declare the post-diagnosis budget in the two-line intent, fix, run `devflow-smallfix.js` with the declared budget and verification command, and select `devflow-prove` directly only on `NARROW_OK`. No Cut, Plan, or requirements row; `PROMOTE` or any gate miss uses `standard` and Design-lite/Build.
-- Clear low-risk existing behavior with one plausible local path and quick proof: record skip depth, select `devflow-cut` directly with a Design-lite contract and Depth C; `CUT_PASS` enters Build. Keep the Cut and Prove gates.
-- An unapproved problem-directed change enters the risk gate; material risk or ambiguity selects `devflow-brainstorm`.
-- Unclear requirement, new feature, materially risky behavior change, cross-module impact, or multiple options: select `devflow-brainstorm` for Semantic Echo-Back and a fixed Confirmed request. Record `Brainstorm required: yes` and a depth hint: `compact` when goal, scope, and acceptance are already clear and one named residual risk remains that is not security, data-loss, permission, contract, or irreversible; `deep` for ambiguity or those protected risks; otherwise `standard`.
-- Explicit spec or design document: select `devflow-spec` after confirmed request.
-- New structure, dependency, abstraction, configuration, folder, or generic capability: select `devflow-cut`.
-- Approved construction work: select `devflow-build` when Core receives a non-unique construction artifact; A/B approved Plans and C `CUT_PASS` enter Build directly.
-- Completion claim: select `devflow-prove` and require evidence matching the selected tier: `narrow` check plus diff review, `standard` with adversarial review and Code Review Report, or `full` with recall evidence and coverage.
-- Ordinary single correction: failure facts return to Core for normal repair routing; Core re-reads facts and selects the owner. Repeated same-target dissatisfaction in one task lifecycle, or the explicit `/devflow-pua` command, selects `devflow-pua` (`proof-recovery-methods.md` Method 13B owns the boundary), then re-read facts and switch approach.
-- Reusable correction or standard/full PASS: select `devflow-learn` for a selective review; a narrow PASS records a one-line closure and creates no card by default.
-- Matched external specialist: perform bounded work inside the current owner's node and return result, not-applicable, or failure facts; a specialist never selects a lifecycle owner, depth, or final status.
-- Explicit grill/stress-test request: select `devflow-brainstorm` directly; the explicit request is user intent, not keyword-only routing. The Semantic Echo-Back, the fixed Confirmed request, and the user-selected A/B/C gate all still apply.
+Select an owner only for work reaching Core without a direct edge (Core Flow Map above):
+
+- Clear low-risk existing behavior (seven conditions in AGENTS.md Gate): `Depth hint: skip`, select `devflow-cut` directly with a Design-lite contract and Depth C; `CUT_PASS` enters Build; Cut and Prove mandatory. Small-fix enters `devflow-prove` only on `NARROW_OK`.
+- Unclear requirement, new feature, material risk, cross-module impact, or unapproved problem-directed change with ambiguity: `devflow-brainstorm` with `Brainstorm required: yes` and hint `compact` (clear goal/scope/acceptance, one non-protected residual risk), `deep` (ambiguity or security/data-loss/permission/contract/irreversible risk), else `standard`.
+- Explicit spec/design document: `devflow-spec` after confirmed request. New structure, dependency, abstraction, config, folder, or generic capability: `devflow-cut`.
+- Approved construction artifact, completion claim, reusable correction or standard/full PASS: `devflow-build` (approved Plans and C `CUT_PASS` direct), `devflow-prove` (tier-matching evidence), or `devflow-learn` (narrow PASS one-line closure only).
+- Ordinary single correction: failure facts return to Core for normal repair routing. Repeated same-target miss in one lifecycle or `/devflow-pua` selects `devflow-pua` (boundary: Method 13B of `proof-recovery-methods.md`), then switch approach.
+- External specialist: bounded work inside current owner's node returning result/not-applicable/failure facts (Method 1); never selects owner, depth, or final status.
+- Explicit grill/stress-test request: select `devflow-brainstorm` directly (user intent, not keyword routing); echo-back, Confirmed request, and user-selected A/B/C still apply.
 
 ## Verification
 
-Before leaving Core, confirm that shared methods were read, only needed owner references were loaded, the route matches facts, the proof tier is selected, a narrow claim cites checker `NARROW_OK` with declared and actual counts, and every selected skill has a return artifact or stop condition.
+Confirm change routes read Method 2 and Depth Ledger, pure inquiry skipped owner references, only selected owner reference loaded, route matches facts, narrow cites `NARROW_OK`, and each selected skill has return artifact or stop condition.

@@ -191,39 +191,17 @@ When `CUT_REDUCE` or `CUT_REUSE` occurs, **STOP — present the reduction or reu
 
 When `CUT_BLOCKED` occurs, return the blocking facts to `devflow-core`. Core decides whether it must restart `devflow-brainstorm` to re-explore the goal and constraints.
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "This abstraction will help later." | Later can add it when there is a second real use. |
-| "A dependency is cleaner." | Cleaner than platform/native only when a current limitation proves it. |
-| "It's just a tiny wrapper." | Wrappers become owned API. Check if they add real value. |
-| "Tests are bloat." | The smallest useful verification is not bloat. |
-| "This is only the ticketed path." | For bugs, check callers first; the shared root cause may be the smaller fix. |
-| "We can add the upgrade later." | If a shortcut has a known ceiling, record the trigger with `devflow:` now. |
-
-## Red Flags — STOP
-
-- About to write new code without running the ladder
-- "This abstraction will help later" without a second real use today
-- Adding a dependency when native/stdlib covers it
-- Skipping Root-Cause Check for a bug fix
-- Cutting trust-boundary validation, security, or data-loss protection
-- Proceeding to Build with `CUT_REDUCE` or `CUT_REUSE` without user confirmation
-
-**All of these mean: stop and run the gates.**
-
 ## Handoff
 
 After `CUT_PASS`, record a Cut Decision containing the four-line decision, the `Rejected` subtraction record, allowed scope, reuse conclusion, exclusions, required verification, `External Skills`, and `Depth`. The Cut Decision doubles as the Cut node's execution receipt — cite its existing lines instead of emitting a second form. Plan carries Cut's specialist declarations and records any newly matched skills within the approved scope. Build uses the declarations alongside its own matches and sends the results through the single Prove gate. Record missing return facts as 已加载/未执行 or 受阻, never 不适用. When a plan file is produced, the four lines and `Rejected` go into the plan header; at depth C they stay in the Build Contract message. Cut retains reuse and scope authority. A/B directly enter `devflow-plan`; C directly enters `devflow-build`. `CUT_REDUCE`, `CUT_REUSE`, and `CUT_BLOCKED` return facts to `devflow-core`; `CUT_REDUCE` and `CUT_REUSE` remain stopped until user confirmation. A Plan Pack that broadens scope returns affected-gate facts to Core before any later selection.
+
 
 ## Verification
 
 Before leaving this skill, confirm:
 
-- [ ] Reuse, Root-Cause when relevant, Native, Overbuild, Diff, and Scope checks were answered.
-- [ ] Any new structure has a current need.
-- [ ] Removed scope is explicitly named.
-- [ ] The four-line `Cut` decision is recorded, with a non-empty `Rejected` or `none` plus evidence.
-- [ ] Intentional simplifications have `devflow:` ceiling and revisit trigger markers.
-- [ ] Cut result is one of the four allowed statuses.
+- [ ] Cut Decision records four lines (`做` / `不做` / `复用` / `验证`) and non-empty `Rejected` (or `none` plus evidence), serving as the Cut execution receipt.
+- [ ] `Cut` result is one of `CUT_PASS`, `CUT_REDUCE`, `CUT_REUSE`, `CUT_BLOCKED`; `CUT_REDUCE`/`CUT_REUSE` stay stopped until confirmation.
+- [ ] Required Gates ran (root-cause check for bugs), removed scope is named, new structures have a current need, and intentional simplifications carry `devflow:` ceiling/trigger markers.
+- [ ] `CUT_PASS` enters its direct handoff (`devflow-plan` for A/B, `devflow-build` for C); non-pass results returned facts to Core/dispatcher.
+

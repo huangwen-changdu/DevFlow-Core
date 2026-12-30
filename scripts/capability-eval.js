@@ -5,7 +5,7 @@ const { spawnSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
 const manifestRel = "scripts/capability-eval-scenarios.json";
-const scenarioSourceRel = "skills/devflow-prove/references/flow-self-test.md";
+const forbiddenScenarioFile = "skills/devflow-prove/references/flow-self-test.md";
 const packageRel = "package.json";
 const requiredScenarioFields = [
   "id",
@@ -13,9 +13,8 @@ const requiredScenarioFields = [
   "layers",
   "expectedRoute",
   "command",
-  "scenarioEvidence",
-  "commandEvidence",
-  "negativeConstraints"
+  "fileChecks",
+  "commandEvidence"
 ];
 const architectureLayers = [
   "Prompt Surface",
@@ -39,25 +38,30 @@ function assert(condition, message) {
   }
 }
 
-// Extracts exact self-test heading-to-body mappings; unmatched manifest titles fail contract validation.
-function parseScenarios(body) {
-  const headingPattern = /^## (Scenario [^\n]+)$/gm;
-  const matches = [...body.matchAll(headingPattern)];
-
-  return new Map(
-    matches.map((match, index) => [
-      match[1].trim(),
-      body.slice(match.index, matches[index + 1]?.index ?? body.length)
-    ])
-  );
-}
-
 function hasStrings(value) {
   return Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === "string" && item.length > 0);
 }
 
-// Validates one manifest entry and returns scenario-local contract failures without stopping other scenarios.
-function validateEntry(entry, entries, scenarioBodies, scripts) {
+/** Returns null when a string array is omitted, false when malformed, true when an array of non-empty strings. */
+function optionalStringArray(value) {
+  if (value === undefined) return null;
+  return Array.isArray(value) && value.every((item) => typeof item === "string" && item.length > 0) ? true : false;
+}
+
+function isValidFileCheck(check) {
+  if (!check || typeof check !== "object" || Array.isArray(check)) return false;
+  if (typeof check.path !== "string" || check.path.length === 0) return false;
+  if (path.isAbsolute(check.path) || check.path.split(/[\\/]/).includes("..")) return false;
+  const inc = optionalStringArray(check.includes);
+  const exc = optionalStringArray(check.excludes);
+  if (inc === false || exc === false) return false;
+  const incCount = Array.isArray(check.includes) ? check.includes.length : 0;
+  const excCount = Array.isArray(check.excludes) ? check.excludes.length : 0;
+  return incCount + excCount > 0;
+}
+
+/** Validates one manifest entry and returns scenario-local contract failures without stopping other scenarios. */
+function validateEntry(entry, entries, readTarget, scripts) {
   const issues = [];
   const missingFields = requiredScenarioFields.filter((field) => entry?.[field] === undefined || entry[field] === null || entry[field] === "");
 
@@ -71,19 +75,18 @@ function validateEntry(entry, entries, scenarioBodies, scripts) {
     }
   }
 
-  for (const field of ["layers", "scenarioEvidence", "commandEvidence", "negativeConstraints"]) {
+  for (const field of ["layers", "commandEvidence"]) {
     if (entry?.[field] !== undefined && !hasStrings(entry[field])) {
       issues.push(`${field} must be a non-empty string array`);
     }
   }
 
-  if (typeof entry?.id === "string" && entries.filter((candidate) => candidate?.id === entry.id).length > 1) {
-    issues.push(`duplicate id: ${entry.id}`);
+  if (entry?.fileChecks !== undefined && (!Array.isArray(entry.fileChecks) || entry.fileChecks.length === 0 || !entry.fileChecks.every(isValidFileCheck))) {
+    issues.push("fileChecks must be a non-empty array of { path, includes?, excludes? } with at least one string item");
   }
 
-  const scenarioBody = typeof entry?.scenario === "string" ? scenarioBodies.get(entry.scenario) : undefined;
-  if (typeof entry?.scenario === "string" && !scenarioBody) {
-    issues.push(`unknown self-test scenario: ${entry.scenario}`);
+  if (typeof entry?.id === "string" && entries.filter((candidate) => candidate?.id === entry.id).length > 1) {
+    issues.push(`duplicate id: ${entry.id}`);
   }
 
   if (typeof entry?.command === "string" && !commandPattern.test(entry.command)) {
@@ -102,23 +105,33 @@ function validateEntry(entry, entries, scenarioBodies, scripts) {
     }
   }
 
-  if (scenarioBody && hasStrings(entry?.scenarioEvidence)) {
-    for (const evidence of entry.scenarioEvidence) {
-      if (!scenarioBody.includes(evidence)) {
-        issues.push(`missing scenario evidence: ${evidence}`);
+  if (Array.isArray(entry?.fileChecks)) {
+    for (const check of entry.fileChecks) {
+      if (!isValidFileCheck(check)) continue;
+      if (check.path === forbiddenScenarioFile || path.basename(check.path) === path.basename(forbiddenScenarioFile)) {
+        issues.push(`path not allowed in fileChecks: ${forbiddenScenarioFile}`);
+        continue;
+      }
+      let body = null;
+      try {
+        body = readTarget(check.path);
+      } catch {
+        body = null;
+      }
+      if (typeof body !== "string") {
+        issues.push(`fileChecks target unreadable: ${check.path}`);
+        continue;
+      }
+      for (const text of check.includes || []) {
+        if (!body.includes(text)) issues.push(`missing file evidence in ${check.path}: ${text}`);
+      }
+      for (const text of check.excludes || []) {
+        if (body.includes(text)) issues.push(`forbidden file content in ${check.path}: ${text}`);
       }
     }
   }
 
-  if (scenarioBody && hasStrings(entry?.negativeConstraints)) {
-    for (const constraint of entry.negativeConstraints) {
-      if (!scenarioBody.includes(constraint)) {
-        issues.push(`negative constraint not declared: ${constraint}`);
-      }
-    }
-  }
-
-  return { issues, scenarioBody };
+  return { issues };
 }
 
 // Runs one npm script once per evaluation and returns the exit status plus compact diagnostic output.
@@ -153,10 +166,20 @@ function summarize(output) {
   return lines.slice(-8).join(" | ");
 }
 
-// Aggregates manifest, scenario, and cached command results into one independently reportable scenario status.
-function evaluate({ entries, flowSelfTest, scripts, runCommand = runNpmScript }) {
-  const scenarioBodies = parseScenarios(flowSelfTest);
+// Aggregates manifest, target-file contract checks, and cached command results into one independently reportable status.
+function evaluate({ entries, scripts, readTarget = read, runCommand = runNpmScript }) {
   const commands = new Map();
+  const fileCache = new Map();
+  const cachedRead = (rel) => {
+    if (!fileCache.has(rel)) {
+      try {
+        fileCache.set(rel, readTarget(rel));
+      } catch {
+        fileCache.set(rel, null);
+      }
+    }
+    return fileCache.get(rel);
+  };
 
   for (const entry of entries) {
     if (typeof entry?.command === "string" && commandPattern.test(entry.command) && scripts?.[entry.command] && !commands.has(entry.command)) {
@@ -165,7 +188,7 @@ function evaluate({ entries, flowSelfTest, scripts, runCommand = runNpmScript })
   }
 
   const results = entries.map((entry, index) => {
-    const validation = validateEntry(entry, entries, scenarioBodies, scripts);
+    const validation = validateEntry(entry, entries, cachedRead, scripts);
     const commandResult = typeof entry?.command === "string" ? commands.get(entry.command) : undefined;
     const issues = [...validation.issues];
 
@@ -199,14 +222,14 @@ function evaluate({ entries, flowSelfTest, scripts, runCommand = runNpmScript })
 function printReport(report) {
   console.log("# DevFlow Capability Evaluation Report");
   console.log("");
-  console.log("> Boundary: verifies local capability contracts and evidence commands only; it does not benchmark model quality, token, latency, cost, or live host loading.");
+  console.log("> Boundary: verifies local capability contracts on runtime target files and evidence commands only; it does not benchmark model quality, token, latency, cost, or live host loading. Scenario prose files are not used as evidence.");
   console.log("");
   console.log("## Scenario results");
 
   for (const result of report.results) {
     console.log("");
     console.log(`### ${result.status} — ${result.id}`);
-    console.log(`- Self-test scenario: ${result.scenario}`);
+    console.log(`- Scenario label: ${result.scenario}`);
     console.log(`- Expected route: ${result.expectedRoute}`);
     console.log(`- Layers: ${result.layers.join(", ") || "missing"}`);
     console.log(`- Evidence command: \`npm run ${result.command}\``);
@@ -253,74 +276,70 @@ function printReport(report) {
 function createValidEntry(overrides = {}) {
   return {
     id: "valid-entry",
-    scenario: "Scenario Alpha",
+    scenario: "label without markdown heading dependency",
     layers: ["Harness/Validation"],
     expectedRoute: "Fast",
     command: "alpha",
-    scenarioEvidence: ["Route: Fast", "must include proof"],
+    fileChecks: [{ path: "AGENTS.md", includes: ["Route: Fast", "keep proof"] }],
     commandEvidence: ["alpha passed"],
-    negativeConstraints: ["must not claim model quality"],
     ...overrides
   };
 }
 
 function selfTest() {
-  const flowSelfTest = [
-    "## Scenario Alpha",
-    "Route: Fast",
-    "must include proof",
-    "must not claim model quality"
-  ].join("\n");
+  const virtualFiles = new Map([
+    ["AGENTS.md", "Route: Fast\nkeep proof\nbad-marker-X\n"],
+    ["runtime/owner.md", "Route: Fast\nreal owner contract\n"],
+    [forbiddenScenarioFile, "scenario prose wording that must be ignored by capability evaluation"]
+  ]);
+  const readTarget = (rel) => {
+    if (!virtualFiles.has(rel)) throw new Error(`ENOENT: ${rel}`);
+    return virtualFiles.get(rel);
+  };
   const scripts = { alpha: "node alpha.js", beta: "node beta.js" };
   const callCount = new Map();
   const successRunner = (command) => {
     callCount.set(command, (callCount.get(command) || 0) + 1);
     return { status: 0, output: `${command} passed`, error: null };
   };
+  const runEval = (entries, runCommand = successRunner) =>
+    evaluate({ entries, scripts, readTarget, runCommand });
 
-  const success = evaluate({
-    entries: [createValidEntry(), createValidEntry({ id: "shared-command-entry" })],
-    flowSelfTest,
-    scripts,
-    runCommand: successRunner
-  });
-  assert(success.results.every((result) => result.status === "PASS"), "Self-test expected valid entries to pass");
+  const success = runEval([createValidEntry(), createValidEntry({ id: "shared-command-entry" })]);
+  assert(success.results.every((result) => result.status === "PASS"), "Self-test expected valid entries to pass even with non-heading scenario label");
   assert(callCount.get("alpha") === 1, "Self-test expected duplicate command execution to be cached");
 
-  const missingField = evaluate({
-    entries: [createValidEntry({ commandEvidence: [] })],
-    flowSelfTest,
-    scripts,
-    runCommand: successRunner
-  });
-  assert(missingField.results[0].status === "FAIL", "Self-test expected missing field to fail");
+  const missingField = runEval([createValidEntry({ fileChecks: [] })]);
+  assert(missingField.results[0].status === "FAIL", "Self-test expected empty fileChecks to fail");
 
-  const missingNegativeConstraint = evaluate({
-    entries: [createValidEntry({ negativeConstraints: ["must not skip verification"] })],
-    flowSelfTest,
-    scripts,
-    runCommand: successRunner
-  });
-  assert(missingNegativeConstraint.results[0].status === "FAIL", "Self-test expected missing negative constraint to fail");
+  const missingInclude = runEval([createValidEntry({ fileChecks: [{ path: "AGENTS.md", includes: ["absent-contract-phrase"] }] })]);
+  assert(missingInclude.results[0].status === "FAIL" && missingInclude.results[0].issues.some((i) => i.includes("missing file evidence")), "Self-test expected absent includes to fail");
 
-  const failedCommand = evaluate({
-    entries: [createValidEntry()],
-    flowSelfTest,
-    scripts,
-    runCommand: () => ({ status: 7, output: "alpha exploded", error: null })
-  });
+  const presentExclude = runEval([createValidEntry({ fileChecks: [{ path: "AGENTS.md", excludes: ["bad-marker-X"] }] })]);
+  assert(presentExclude.results[0].status === "FAIL" && presentExclude.results[0].issues.some((i) => i.includes("forbidden file content")), "Self-test expected present excludes to fail");
+
+  const forbiddenTarget = runEval([createValidEntry({ fileChecks: [{ path: forbiddenScenarioFile, includes: ["scenario prose"] }] })]);
+  assert(forbiddenTarget.results[0].status === "FAIL" && forbiddenTarget.results[0].issues.some((i) => i.includes("path not allowed in fileChecks")), "Self-test expected scenario prose file target to be rejected");
+
+  const missingTargetFile = runEval([createValidEntry({ fileChecks: [{ path: "does/not/exist.md", includes: ["x"] }] })]);
+  assert(missingTargetFile.results[0].status === "FAIL" && missingTargetFile.results[0].issues.some((i) => i.includes("unreadable")), "Self-test expected unreadable target to fail");
+
+  const traversalTarget = runEval([createValidEntry({ fileChecks: [{ path: "../outside.md", includes: ["x"] }] })]);
+  assert(traversalTarget.results[0].status === "FAIL", "Self-test expected parent-traversal fileChecks path to be rejected");
+
+  const failedCommand = runEval([createValidEntry()], () => ({ status: 7, output: "alpha exploded", error: null }));
   assert(failedCommand.results[0].status === "FAIL", "Self-test expected command failure to fail");
 
-  const duplicateId = evaluate({
-    entries: [createValidEntry(), createValidEntry()],
-    flowSelfTest,
-    scripts,
-    runCommand: successRunner
-  });
+  const duplicateId = runEval([createValidEntry(), createValidEntry()]);
   assert(duplicateId.results.every((result) => result.status === "FAIL"), "Self-test expected duplicate IDs to fail");
 
+  // Decoupling proof: rewriting the scenario prose file must not change any entry result.
+  virtualFiles.set(forbiddenScenarioFile, "");
+  const afterProseRewrite = runEval([createValidEntry()]);
+  assert(afterProseRewrite.results[0].status === "PASS", "Self-test expected scenario prose changes to have zero effect on capability results");
+
   console.log("DevFlow capability evaluation self-test passed");
-  console.log("Checked complete success, missing fields, negative-constraint failure, command failure, duplicate IDs, and command de-duplication");
+  console.log("Checked fileChecks includes/excludes, forbidden scenario-prose target guard, decoupling from scenario prose, missing fields, command failure, duplicate IDs, and command de-duplication");
 }
 
 function main() {
@@ -335,19 +354,20 @@ function main() {
   const packageJson = JSON.parse(read(packageRel));
   const report = evaluate({
     entries,
-    flowSelfTest: read(scenarioSourceRel),
     scripts: packageJson.scripts || {}
   });
   printReport(report);
   return report.results.every((result) => result.status === "PASS") ? 0 : 1;
 }
 
+module.exports = { evaluate, validateEntry, selfTest };
+
 try {
-  process.exitCode = main();
+  if (require.main === module) process.exitCode = main();
 } catch (error) {
   console.log("# DevFlow Capability Evaluation Report");
   console.log("");
-  console.log("> Boundary: verifies local capability contracts and evidence commands only; it does not benchmark model quality, token, latency, cost, or live host loading.");
+  console.log("> Boundary: verifies local capability contracts on runtime target files and evidence commands only; it does not benchmark model quality, token, latency, cost, or live host loading.");
   console.log("");
   console.log("## Blocked");
   console.log(`- ${error.message}`);

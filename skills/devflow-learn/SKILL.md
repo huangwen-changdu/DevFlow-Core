@@ -11,16 +11,7 @@ Turn verified work, corrections, and pitfalls into reusable intercept rules with
 
 Every `devflow-prove` `PASS` enters this lightweight review before final reporting. Review successful and failed paths; do not wait for a correction or pitfall signal. For a Fast Small-fix, the review is one line and creates no requirements row and no learning card by default; a defect fix still appends the hotfix row.
 
-Extract only knowledge that can help a future task:
-
-- a proven implementation or reuse pattern
-- a decision tied to a constraint or tradeoff
-- an effective validation method
-- a non-obvious repository convention or invariant
-- a costly, counterintuitive, repeated, or project-wide lesson
-- a confirmed project-business fact that may require knowledge-package maintenance
-- a user-visible capability or interface-contract change that must appear in `docs/features/INDEX.md`
-- a developer preference about how to work — language, documentation depth, design-first, verify-command habits, review style — confirmed by a repeated correction
+Extract only cross-task knowledge proven useful by the work: proven patterns, constraint-linked decisions, validation methods, non-obvious conventions/invariants, costly lessons, confirmed business facts, user-visible capability/interface-contract changes, or how-to developer preferences confirmed by repeated correction.
 
 `PASS` requires the review, not a new record. If no useful reusable knowledge remains after classification, report that result and create nothing.
 
@@ -28,7 +19,7 @@ Extract only knowledge that can help a future task:
 |---|---|---|
 | Fast Small-fix defect | Append one hotfix row; no requirements row; no card by default | `docs/hotfix-log.md` |
 | Reusable execution experience or proven work pattern | Create or update one focused card | `.copilot/cards/` |
-| A defect fix landed | Append one row (create the file with its standard header when missing): symptom, root cause, change points, modules, regression case, rerun command, and the linked card or `no` | `docs/hotfix-log.md` |
+| A defect fix landed | Append one row with the hotfix writer below (never skip a missing ledger) | `docs/hotfix-log.md` |
 | User-visible capability or interface contract changed | Add or update one row: what it does, its trigger words, its entry point, its verify command, and its source plan | `docs/features/INDEX.md` |
 | The same how-to preference was corrected twice | Create or update one `Scope: global` preference card | `.copilot/cards/` |
 | Code-evidenced structure changed | Refresh the pack structure through `devflow-project-knowledge` without waiting for confirmation | `docs/project-knowledge/` |
@@ -53,39 +44,15 @@ Project-knowledge candidates include changed domain semantics, rules, boundaries
    - skip if it is ordinary narration, a one-off fact, already covered, or too context-specific
 6. Create `.copilot/LEARNING_INDEX.md`, `.copilot/cards/`, and one focused card only when the result belongs in project learning; do not create empty learning storage after a no-record review.
 7. Update `.copilot/LEARNING_INDEX.md` when a card changed.
-8. Append one `docs/hotfix-log.md` row per newly repaired defect. Put the test's repo-relative `file#case` and rerun command together under 验证命令. Keep earlier rows intact. When the ledger is missing, create it with the standard header (`日期`/`症状`/`根因`/`改动点`/`涉及模块`/`关联学习卡`/`验证命令`/`是否已沉淀`) and add it to `docs/INDEX.md` when the map does not name it, then append — absence is never a skip. Draft it with `node scripts/devflow-docs.js --hotfix --symptom ... --cause ... --files ... --test "file#case" --verify ...` when available. `no` in the sediment column means this fix and any later occurrence of the same pattern must become a card.
+8. Append one `docs/hotfix-log.md` row per newly repaired defect with the resolved `devflow-docs.js --hotfix` writer (pass `--symptom --cause --files --test "<file#case>" --verify "<rerun command>"`, optional `--modules/--card/--sediment/--dry-run`; exact flags via `devflow-docs.js --help`). The writer owns the header, escaping, and appends; never restate the header. Add the ledger to `docs/INDEX.md` when unmapped. Only when `devflow-docs.js` is unavailable AND `docs/hotfix-log.md` is missing, write `references/hotfix-log-template.md` verbatim, then append one row in its eight-column format with `|` escaped and earlier rows byte-identical — a missing ledger is never skipped. A test file existing is not passing proof: cite observed fail-before/pass-after runs. `no` in the sediment column requires a card for a repeated pattern.
 9. Report learning closure before completion.
 
 ## Repeat Correction Gate
 
-🔴 CHECKPOINT — repeated correction is not optional learning. If the user corrects the same boundary, placement, workflow, or wording rule twice in one task lifecycle, create or update a learning card before claiming completion.
+🔴 CHECKPOINT — repeated correction is not optional learning. Two corrections of the same boundary, placement, workflow, or wording rule — or two reports of wrong/changed-wrong result, missed target, or missing pieces (`少了`/`缺漏`/`遗漏`), including after a prior recovery or `devflow-pua` switch — require this review before claiming completion. Misplaced content (README explanation in `AGENTS.md`, runtime methods in `docs/` instead of `skills/*/references/*`, plan material in a runtime prompt) is a placement signal.
 
-Repeated challenge is also not optional learning. If the user says the result was wrong, changed wrong, missed the target, missing pieces, or not what they wanted twice in one task lifecycle, record the next-time intercept after `devflow-pua` identifies the reusable mistake pattern.
-
-Repeated missing-piece feedback is mandatory after a prior recovery. If the user says "少了这个/少个那个/缺漏/遗漏/漏了" after a prior attempt or after a method switch, record the missing coverage pattern and the next method switch rule.
-
-Required pressure-recovery card action:
-
-```text
-- Trigger: <task signal>, user challenge, changed wrong, repeated miss, repeated missing-piece complaint
-- Lesson: <what goal/result was misunderstood>
-- Next action: Next time encountering <X>, first stop the current path, classify the user-view miss, build a Coverage Map for missing pieces, restate the desired result, ask or infer the pointed result questions, then switch to a different/opposite method before editing.
-```
-
-Misplaced content is a reusable pitfall when a rule, prompt, method, plan, or explanation sits in the wrong artifact:
-
-- README-style explanation inside `AGENTS.md`
-- runtime method details under `docs/` instead of `skills/*/references/*`
-- brand/project summaries inside skill `description`
-- plan or audit material inside a runtime prompt
-
-Required card action:
-
-```text
-- Trigger: <artifact or task signal>, wrong place, misplaced content, repeated correction
-- Lesson: <what was placed in the wrong artifact>
-- Next action: Next time editing <artifact>, first check the target owner, then put <content type> in <correct place>, not <wrong place>.
-```
+1. **Executable check first.** Check whether an existing automated check, script, or regression test already reproduces and blocks the failure. When one does, cite its `file#case` or script path and rerun command in `Executable intercept` (and card `Evidence` where a record is already mandatory) and write no second prose rule repeating it. When the failure is mechanically detectable but no check exists, propose or add the regression/check first rather than a rule-only card.
+2. **Judgment stays on cards.** When the correction is a judgment automation cannot decide (intent, placement, business preference, wording, scope), or after the executable evidence is cited for a mandatory recovery/placement record, create or update one focused card in `## Card Format`. For pressure recovery, its `Next action` stops the current path, classifies the user-view miss (Coverage Map for missing pieces), restates the desired result, then switches method before editing. For misplaced content, its `Next action` checks the target owner and puts the content in the owning artifact, not the wrong one. Update `.copilot/LEARNING_INDEX.md` when a card changes.
 
 ## Storage Contract
 
@@ -110,7 +77,7 @@ Learning storage is lazily created only by this skill after a qualifying reusabl
 | `docs/features/INDEX.md` | The capability routing index: what a feature does, its trigger words, its entry point, its verify command, and its source plan | Execution lessons, business reference docs, version history, feature bodies |
 | `docs/project-knowledge/` | Curated, code-backed business facts, boundaries, and task entry points | Agent mistakes or raw implementation history |
 
-Handoff: `devflow-prove PASS` -> `devflow-learn` review -> capability row in `docs/features/INDEX.md` and/or a structure refresh through `devflow-project-knowledge` -> business-semantic candidate -> user confirmation -> `devflow-project-knowledge` maintenance of `docs/project-knowledge/`. Only after a verified feature implementation with an actual source-behavior or interface-contract change may `devflow-learn` hand off to `devflow-docs-followup` for an optional documentation inquiry. Do not automatically hand off validation-only, documentation-only, rule-only, skill-only, or no-diff `PASS` results.
+Handoff: business candidates need user confirmation before `devflow-project-knowledge` edits. Hand off to `devflow-docs-followup` only after a verified source-behavior or interface-contract change. Do not automatically hand off validation-only, documentation-only, rule-only, skill-only, or no-diff `PASS` results.
 
 ## Card Format
 
@@ -159,14 +126,16 @@ Read this index first. Only read a card when its trigger matches the current tas
 
 ## Promotion Rules
 
+Promotion never outranks evidence: when an existing automated check already blocks the failure, link that check and rerun command instead of promoting a prose duplicate.
+
 | Signal count | Action |
 |---:|---|
-| 1 | Create/update card, confidence 0.3-0.5 |
-| 2 | Raise confidence and force recall before acting |
-| 3 | Propose `AGENTS.md` or platform rule update |
+| 1 | Judgment-only lesson: create/update card, confidence 0.3-0.5; executable gap: add regression/check |
+| 2 | Raise card confidence and force recall before acting, or link the check now blocking it |
+| 3 | Mechanically decidable: propose checker/test rule; judgment-only: propose `AGENTS.md` or platform rule update |
 | Card confidence reaches 0.7 within its `Evidence Level` cap | Propose the rule or skill change and create one `docs/requirements.md` row for the proposal, so learning returns to the requirement loop |
-| 4+ | Propose skill or command automation |
-| User explicitly says remember/learn/沉淀 | Promote immediately if scope is clear |
+| 4+ | Automate into script/test with a named regression; keep residual judgment notes minimal |
+| User explicitly says remember/learn/沉淀 | Promote immediately if scope is clear (cite executable evidence when already checked) |
 
 ## Completion Output
 
@@ -182,37 +151,20 @@ Learning closure:
 - Docs follow-up branch: applicable — pending user selection / not applicable — <reason>
 - Project-knowledge branch: structure refreshed automatically / business candidate awaiting user confirmation / not applicable — <reason>
 - New sediment: none/learning card/rule/skill
+- Executable intercept: <check file#case or script + rerun command, or none — judgment only>
 - Next intercept: next time <X>, first do <Y>, do not do <Z>
 ```
 
 The two branch lines are the closure receipt for the conditional post-PASS handoffs: a no-record review still reports 已复盘 with both branches, silence or an ambiguous answer stays pending user selection (never opt-out), and an unconfirmed business candidate stays candidate — nothing is auto-maintained.
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "This was just a correction." | Corrections reveal future intercepts. Check if reusable. |
-| "The task passed, so there is nothing to learn." | PASS proves the work; proactively review its implementation, decision, proof, and business impact. |
-| "The user already told me where it goes." | Repeated placement corrections must become a card so the next run recalls them before acting. |
-| "The ledger file does not exist." | Create it with the standard header and append the row; a missing file is never a skip reason. |
-| "The user only complained about quality." | Repeated challenge is a reusable signal when the miss pattern can repeat. |
-| "I'll remember it." | Memory without an index is not recallable. |
-| "Let's store everything." | Too many cards become noise; record only repeatable or costly lessons. |
-| "Read all cards just in case." | Index first, matched card only. |
-| "The other option was obviously worse." | An obvious alternative still needs one line in `Rejected`, or the next reader re-litigates it. |
-| "This card is proven, so confidence 0.8 is fair." | Confidence follows evidence form. An L4 card claiming 0.8 is unsupported no matter how true it sounds. |
+Before reporting completion, pipe the filled `Learning closure` message via stdin to `node scripts/devflow-receipt.js --mode learn` (resolve `devflow-receipt.js` per Script Path Resolution in `core-methods.md`) and fix any non-zero exit's missing fields before delivering; without a script environment, self-check once for `Learning signal`, `Review result`, `New sediment`, and `Next intercept`.
 
 ## Verification
 
 Before leaving this skill, confirm:
 
-- [ ] Learning signal was classified.
-- [ ] Every `PASS` ran a proactive completion review before final completion reporting.
-- [ ] `LEARNING_INDEX.md` was checked or created.
-- [ ] Only matched cards were read.
-- [ ] Repeated user corrections, repeated user challenges, and misplaced content were recorded or explicitly classified as already covered.
-- [ ] New or updated card has trigger, lesson, rejected alternative, next action, scope, related files, evidence, evidence level, and invalidation condition.
-- [ ] Card confidence does not exceed its `Evidence Level` cap, and the index row carries the same level.
-- [ ] A user-visible capability or interface-contract change added or updated one `docs/features/INDEX.md` row with trigger words, or was reported as `no-change`.
-- [ ] Business-semantic changes were reported as candidates and await user confirmation before knowledge-package maintenance.
-- [ ] Completion output includes learning closure.
+- [ ] `PASS` review or correction signal ran, `LEARNING_INDEX.md` was grep-probed, and Read only matched card files.
+- [ ] Cards follow `## Card Format` and `Evidence Level` caps; repeated corrections checked existing executable intercepts first (`Rejected` on real alternatives).
+- [ ] Capability changes updated `docs/features/INDEX.md` (or `no-change`); business semantics stayed candidates awaiting confirmation.
+- [ ] `devflow-receipt.js --mode learn` (or no-script self-check) passed on the `Learning closure` output before completion.
+

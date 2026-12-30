@@ -1,0 +1,11 @@
+# Noninteractive Question Cancel Is Not Consent
+
+- Trigger: question tool, structured question tool, tool cancelled, non-interactive opencode run, 无答案继续, A/B/C gate, user depth selection
+- Lesson: In non-interactive hosts (`opencode run`, CI automation), a `question` tool call is auto-cancelled and the tool response tells the agent to continue without an answer and state reasonable assumptions. That tool text is host fallback boilerplate, not a user answer. Treating cancelled, empty, or failed `question` output as consent lets the model self-select a depth (A/B/C) and edit code before the user chose anything. When `question` is unreliable or cancelled, present the summary and A/B/C once as plain text and stop.
+- Rejected: Calling structured `question` for the A/B/C gate in non-interactive sessions and following its "continue without an answer" fallback text — rejected because replay showed the model picking depth C itself and making 9 file writes on a dirty worktree without user selection.
+- Next action: Next time an approval gate (A/B/C depth, scope, permission) gets a cancelled, empty, errored, or "continue without an answer" `question` response, first treat it as non-consent, then send one plain-text confirmation summary with A/B/C options and stop at `awaiting approval`; do not pick a recommended depth for the user, edit files, or write ledgers.
+- Scope: project
+- Related: `skills/devflow-brainstorm/SKILL.md`, `skills/devflow-brainstorm/references/interview-discipline.md`, `scripts/validate-devflow.js` (`assertBrainstormSelectionContract`), `skills/devflow-prove/references/flow-self-test.md` (`Scenario 1I`)
+- Evidence: 2026-12-30 replay (`opencode run --standalone --format json -m aiproxy/kimi-k3.2-flash`, clean config): pre-fix candidate hit cancelled `question` and made 9 writes (dirty worktree); after plain-text A/B/C + cancellation non-consent rule and `assertBrainstormSelectionContract`, `npm test` exited 0 and frozen `candidate-frozen/2-csv-1I` recorded `questionToolCalls=0`, 1 confirmation, `writeLikeCalls=0`, clean git status.
+- Evidence Level: L1
+- Invalidation: Revise if `question` in non-interactive runs stops auto-cancelling with continue-boilerplate or returns verified user input, or if a mechanical pre-edit hook blocks all writes until user A/B/C selection is recorded.

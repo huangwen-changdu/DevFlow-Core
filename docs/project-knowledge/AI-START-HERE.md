@@ -2,8 +2,8 @@
 
 Metadata:
 - repo: DevFlow-Core（本仓库根目录）
-- last_updated: 2026-10-21
-- updated_from: 全量结构探索 + 四路交叉评审 + 三项改进落地（2026-08-13 会话）；2026-10-21 按代码证据刷新命令数、验证矩阵与进度入口
+- last_updated: 2026-12-30
+- updated_from: 全量结构探索 + 四路交叉评审 + 三项改进落地（2026-08-13 会话）；2026-10-21 按代码证据刷新命令数、验证矩阵与进度入口；2026-12-30 按 no-prose 计划（R1 部分回退后保留）刷新加载与验证说明
 - confidence: high（所有路径经 glob/read 核实）
 - coverage: 目录/技能/命令/脚本/宿主入口地图、生命周期路由、验证矩阵、启动就绪清单、进度来源、关键结论
 - stale_risk: medium（结构随重构过期；改进点清单随排期过期）
@@ -26,13 +26,13 @@ DevFlow-Core 是一个可安装的 AI 编码代理工作流框架：把问题/�
 必读（新会话建上下文）：
 
 1. 本文件（结构导航 + 启动就绪清单）
-2. `AGENTS.md`（启动接口 + 七阶段流程 + 硬边界，≤8 KiB）
+2. `AGENTS.md`（启动接口 + 七阶段流程 + Gate 门槛唯一源 + 硬边界，≤6,800 B；七条件与 Small-fix 门槛只在 AGENTS Gate 展开，Core SKILL 指针引用不重复列清单）
 3. `README.md`（产品定位、安装与验证命令）
 4. `docs/INDEX.md`（文档地图：五问直达 + 目录台账）
 5. `docs/requirements.md`（当前进度与状态）
-6. `.copilot/LEARNING_INDEX.md` → 只读 Trigger/Scope 匹配的卡，禁止全量读 cards/
+6. `.copilot/LEARNING_INDEX.md` 与 `docs/hotfix-log.md` → 先用宿主 Grep 按关键词检索（不带 offset/limit 禁止整读这两份文件），只 Read 命中卡片文件
 
-按任务类型追加：
+按任务类型追加（加载去重规则）：DevFlow 运行时/规则改动按改动面跑 `package.json` 确定性验证脚本（test、trigger:verify、smallfix:verify、learn:verify、route:verify 等），Prove 不加载 `flow-self-test.md` 场景散文；`standard`/`full` 代码评审先用 Grep 查 `code-review-checklist.md` 的 `^## ` 行号再用 Read offset/limit 只读 How to Use（可选）、General Engineering Review 与匹配语言节（禁整读该清单）；`prose-quality-checklist.md` 由 Build 交付前读一次并把结论写进 Build handoff 回执，Prove 有该回执直接引用不重读（未经 Build 且产物含 commit/PR 文案或新建对外文档时才读）。prove、brainstorm、learn 在交付前分别把回执文本经 stdin 交 `devflow-receipt.js` 的 `--mode` completion / confirmation / learn 实检（脚本解析按 Script Path Resolution，无脚本环境自检同字段一次）。
 
 - 改路由/生命周期语义 → `docs/features/devflow-core.md`（v1–v51 决策历史，先读 Key Decisions 防重蹈）+ `skills/devflow-core/SKILL.md` + `skills/devflow-core/references/core-methods.md`
 - 改某个技能 → 该技能的 `SKILL.md` + 其 references + `scripts/validate-devflow.js` 中对应精确短语断言
@@ -61,7 +61,7 @@ DevFlow-Core 是一个可安装的 AI 编码代理工作流框架：把问题/�
 其余入口：
 
 - `commands/*.toml`：11 个命令（devflow、spec、plan、review、debt、prove、pua、learn、adversarial、find-fault、audit）
-- `scripts/`：运行时检查器（devflow-spec/plan/review/debt/audit/doctor.js，随安装分发）+ 安装器（install-devflow.js、install-devflow-user.js）+ 维护者验证器（validate-*.js、report-scenario-coverage.js、capability-eval.js、devflow-budget.js、validate-route-consistency.js，不随安装分发）
+- `scripts/`：随项目安装的运行时检查器（runtimeEntries 实测 9 个脚本：devflow-debt/review/spec/plan/audit/docs/smallfix/receipt/skills.js）+ 安装器（install-devflow.js、install-devflow-user.js）+ 用户级与维护者脚本（devflow-doctor.js 等、validate-*.js、report-scenario-coverage.js、capability-eval.js、devflow-budget.js、validate-route-consistency.js，不随项目安装分发）
 - 宿主入口：`.github/`（copilot-instructions.md + instructions/ + prompts/）、`.claude/`（settings.json + commands/devflow-core.md）、`.codebuddy/rules/devflow-core/RULE.mdc`、`hooks/`（SessionStart）、`dsh/agent-presets/devflow/`（DSH 预设：薄激活器）、`dsh/agent-presets/devflow-2/`（DSH 预设：两阶段锚定 + Code Mode，自带 tool-bootstrap.mjs）、`plugin.json`、`gemini-extension.json`
 - `docs/`：`PRD.md`（产品方向）、`features/`（devflow-core.md 迭代台账、validation-harness.md）、`specs/` `plans/`（日期前缀落地件）、`platform-setup.md`、`iteration-plan.md`
 - `.copilot/`：`LEARNING_INDEX.md` + `cards/`（踩坑/拦截规则，索引先行只读匹配卡）
@@ -76,8 +76,11 @@ DevFlow-Core 是一个可安装的 AI 编码代理工作流框架：把问题/�
 
 ## 验证矩阵
 
-- `npm test`：包校验（必需文件、精确短语断言、学习卡字段、宿主/触发/路由一致性）
-- `npm run verify:all`：19 项全矩阵（test、learn、scenario、trigger、host、install、user、debt、review、spec、plan、index、audit、doctor、capability:verify/eval、budget、docs、route）
+- `npm test`：包校验（必需文件、单一源与触发短语断言含内存反向变异、回执/评审检查器在插件与同步后 DSH home 实跑、学习卡字段、宿主/触发/路由一致性）
+- `npm run verify:all`：21 项全矩阵（test、learn、scenario、trigger、host、install、user、debt、review、receipt、spec、plan、index、audit、doctor、capability:verify/eval、budget、docs、route、smallfix）
+- `npm run receipt:verify` / `npm run review:verify`：回执三模式检查器自测与评审六门禁实据（非空标题）自测；`devflow-review.js` 三镜像字节一致
+- `npm run capability:eval` / `capability:verify`：18 条能力判分改用 `fileChecks`（运行文件 `includes`/`excludes`）+ 证据命令实跑，源码与清单不以 `flow-self-test.md` 为判分依据
+- `node scripts/devflow-budget.js --entry`：入口预算 4 核心文件 <31,500 B、含 Brainstorm 6 文件 <58,000 B（`--entry` 两常量已收紧；默认模式阈值与格式不变）；`AGENTS.md` ≤6,800 B，15 个 SKILL.md `description` 合计预算当前钉在 5,886 B（审查三技能与 `loop-engineering` description SHA-256 钉死）
 - `node scripts/devflow-docs.js --check`：`docs/INDEX.md` 的覆盖与路径校验（`npm run docs:verify` 跑自测）
 - `npm run install:user -- --home <home> --write --force` 后 `--check`：用户级同步（本机六个 home：`.dsh`、`.claude`、`.codebuddy`、`.codex`、`.workbuddy`、`.zcode`，见卡片 skill-sync-after-update）
 - `npm run install:target -- <project> --check`：项目级安装校验（技能落 `.agents/skills/`；旧 `skills/` 报 stale，用 `--migrate` 清理）
@@ -89,7 +92,7 @@ DevFlow-Core 是一个可安装的 AI 编码代理工作流框架：把问题/�
 ## 启动就绪清单（新会话）
 
 - 能启动：`npm test` 通过（必需文件、精确短语断言、宿主/触发/路由一致性）
-- 能验证：`npm run verify:all` 退出码 0（19 项）
+- 能验证：`npm run verify:all` 退出码 0（21 项全矩阵）
 - 能看进度：`docs/requirements.md` 状态列 + `docs/plans/INDEX.md`
 - 能接手：只读仓库即可回答"这是什么 / 怎么组织 / 怎么跑 / 怎么验证 / 做到哪"
 

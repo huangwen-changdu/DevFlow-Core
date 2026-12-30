@@ -88,32 +88,18 @@ If nothing material should be fixed or cut: `What this repo does` and `Assumed l
 - A lean finding needs a smaller current replacement. Size alone is not a finding.
 - The 20-finding cap applies to quality findings only; never hide a lean finding behind it or report a cut as a count.
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "The scanner found it, so it is removable." | The scanner only finds lean candidates. Read the code before reporting a real finding. |
-| "Audit is about bloat, so the bug does not count." | Correct, safe, and load come before lean. Report the bug first. |
-| "This abstraction looks big." | Size is not enough. Flag only avoidable complexity with a smaller current replacement. |
-| "I can just clean it up now." | Audit reports findings only. Fixes require a separate Build route. |
-| "The cap is full, so a count of the cuts is enough." | The cap covers quality findings only. Lean findings print one line each, never a count. |
-| "The snippet is small, so I can apply it now." | Audit reports. `Apply next` names the handoff; the user confirms and the handoff re-proves. |
-| "The replacement snippet is already the fix." | A snippet is evidence for the decision; the handoff applies it and runs its own checks. |
 
 ## Handoff
 
 If the user wants fixes after the audit, hand off to `devflow-core -> devflow-brainstorm -> devflow-cut -> devflow-build -> devflow-prove` with selected findings as the design input.
 
+
 ## Verification
 
 Before leaving this skill, confirm:
 
-- [ ] Scope and assumed load were named.
-- [ ] Connected code was read or script output was confirmed with code reads.
-- [ ] Every finding has a concrete case and a smallest fix.
-- [ ] The lean list printed every confirmed finding, or `Lean: none`.
-- [ ] Lean findings use one of the eight tags and name a replacement or `Nothing replaces it.`.
-- [ ] `Apply next` marks every safe anchor under its handoff path, or says none.
-- [ ] `net` counts only the printed lean findings.
-- [ ] Boundaries were respected.
-- [ ] No files were changed.
+- [ ] Scope and assumed load were named; scanner candidates were confirmed against connected code reads.
+- [ ] Quality findings are capped and each carries concrete case, evidence, and smallest fix; lean list prints every confirmed finding one line each (never a count) or `Lean: none`.
+- [ ] Each lean finding uses one of the eight tags and names a replacement or `Nothing replaces it.`; `Apply next:` marks every safe cut under its handoff and `net` counts only printed lean findings.
+- [ ] Boundaries held: no files were changed and no fix applied during audit; handoff waits for user confirmation and re-proves.
+

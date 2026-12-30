@@ -69,14 +69,14 @@ const hosts = [
     name: "Claude SessionStart",
     file: "hooks/devflow-session-start.js",
     capabilities: {
-      route: ["Core selects only non-unique lifecycle work"],
-      brainstorm: ["risk", "Brainstorm"],
+      route: ["devflow-core", "AGENTS.md"],
+      brainstorm: ["Brainstorm", "risk gate"],
       owner: ["devflow-core"],
-      loadOrFallback: ["selected lifecycle reference"],
+      loadOrFallback: ["required reference"],
       directSuccess: ["A/B/C", "direct"],
       coreReturn: ["return Core"],
-      proof: ["Prove evidence"],
-      dispatched: ["`Dispatched`", "dispatched"]
+      proof: ["Prove"],
+      dispatched: ["dispatched coordinator ticket", "dispatcher"]
     }
   },
   {
@@ -172,6 +172,30 @@ assert(plugin.entrypoints?.claude === "CLAUDE.md", "plugin must expose Claude st
 assert(read("hooks/hooks.json").includes("SessionStart"), "plugin hook config must register SessionStart");
 assert(read(".codex/hooks.json").includes("node hooks/devflow-session-start.js"), "Codex must register SessionStart");
 assert(read(".claude/settings.json").includes("node hooks/devflow-session-start.js"), "Claude must register SessionStart");
+
+/** Runs SessionStart and checks the actual injected orientation payload stays small and pointer-only. */
+function assertSessionStartInjection() {
+  const os = require("node:os");
+  const { spawnSync } = require("node:child_process");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "devflow-host-hook-"));
+  try {
+    const run = spawnSync(process.execPath, [path.join(root, "hooks/devflow-session-start.js")], {
+      cwd: tmp,
+      env: { ...process.env, DEVFLOW_OBSERVE: "0" },
+      encoding: "utf8"
+    });
+    assert(run.status === 0, `SessionStart hook must exit 0, got ${run.status}: ${run.stderr}`);
+    const parsed = JSON.parse(run.stdout);
+    const context = parsed.hookSpecificOutput?.additionalContext || "";
+    assert(parsed.hookSpecificOutput?.hookEventName === "SessionStart", "SessionStart hook must emit hookEventName SessionStart");
+    assert(Buffer.byteLength(context, "utf8") < 700, `SessionStart injection must stay pointer-only under 700 bytes, got ${Buffer.byteLength(context, "utf8")}`);
+    assert(context.includes("AGENTS.md") && context.includes("devflow-core"), "SessionStart injection must point to AGENTS.md and devflow-core");
+    assert(!context.includes("--declared-") && !context.includes("declared budget"), "SessionStart injection must not restate Small-fix rule details");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+assertSessionStartInjection();
 
 console.log("Host Adapter Verification Report");
 console.log(`Adapters checked: ${hosts.length}`);

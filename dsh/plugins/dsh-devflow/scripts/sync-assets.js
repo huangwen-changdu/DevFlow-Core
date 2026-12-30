@@ -24,6 +24,7 @@ const checkerScripts = [
   'devflow-debt.js',
   'devflow-doctor.js',
   'devflow-plan.js',
+  'devflow-receipt.js',
   'devflow-review.js',
   'devflow-smallfix.js',
   'devflow-spec.js',

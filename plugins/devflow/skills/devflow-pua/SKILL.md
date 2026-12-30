@@ -147,17 +147,6 @@ Learning closure: <none or devflow-learn handoff>
 - Do not use previous erroneous context as the basis for the next patch. Use it only to identify what failed.
 - If the user explicitly tells you the goal and safe next action, use it and continue; do not stall with ritual questions.
 
-## Anti-Rationalization
-
-| Excuse | Reality |
-|---|---|
-| "I'll just tweak it once more." | Repeated tweaks are the failure pattern. Stop and re-align. |
-| "The user is unhappy, so I should rush." | Pressure means more facts and sharper questions, not faster guessing. |
-| "I changed something, so the approach changed." | A new approach changes the hypothesis, target, or proof path. |
-| "The old context is probably close." | The old context produced the wrong result. Quarantine it and return re-confirmation facts to Core. |
-| "The user is just adding scope." | Repeated "missing" feedback is a satisfaction gap until coverage and goal are rechecked. |
-| "The same method should work if I try harder." | If the method already failed, switch method or prove why it still fits. |
-| "Learning can wait." | Reusable misses must become a next-time intercept before completion. |
 
 ## Handoff Gate
 
@@ -170,24 +159,14 @@ Reason: Brainstorm re-confirmed the request or recovery facts require Core lifec
 
 This is PUA's sole handoff: return recovery facts to `devflow-core`, which alone selects any later lifecycle work.
 
+
 ## Verification
 
-Before leaving this skill, confirm:
+Before leaving this skill, confirm the Required Output fields are filled:
 
-- [ ] The previous path was stopped or explicitly kept with evidence.
-- [ ] Repeated dissatisfaction with the same function, result, or requested capability returned a Brainstorm re-confirmation need to `devflow-core`.
-- [ ] Previous erroneous context was quarantined and not reused as the next solution basis.
-- [ ] Local methodology references were read before selecting method.
-- [ ] The compact methodology line `METHOD: {flavor} / {method}` was output.
-- [ ] A concise `SWITCH:` line was output when the method changed.
-- [ ] User-view miss and satisfaction gap were classified.
-- [ ] A guiding method was selected, or switched if the prior method failed.
-- [ ] Missing-piece feedback triggered coverage mapping.
-- [ ] The new plan was blue-team attacked from the user's point of view.
-- [ ] New success contract is explicit.
-- [ ] Goal and desired result were restated.
-- [ ] Blocking questions were asked only when facts could not answer them.
-- [ ] Three hypotheses were listed.
-- [ ] The changed approach is materially different.
-- [ ] A proof command or scenario is named.
-- [ ] Learning handoff is made when the miss is reusable.
+- [ ] `Pressure check`, `Restart Brainstorm`, `Discarded context`, and `Keep only verified facts` are filled (old erroneous context quarantined; repeated same-target miss returned as Brainstorm re-confirmation need to `devflow-core`).
+- [ ] `METHOD: {flavor} / {method}` is present, `SWITCH:` names old -> new method with reason when switched, and selected method was read from local methodology references.
+- [ ] `User-view miss`, `Satisfaction gap`, `User goal restated`, `Desired result`, and `Blocking questions` (2–4 pointed questions, `none`, or inferred from facts) are concrete.
+- [ ] `Hypotheses` lists three hypotheses, `Blue-team attack` challenges the plan from the user's view, and `Changed approach` abandons the old path materially (not wording/parameter tweaks).
+- [ ] `New success contract` states result, surfaces, verification, and not-doing, `Verification` gives a command or scenario, `Learning closure` records reusable-miss handoff or `none`, and handoff returns only to `devflow-core`.
+

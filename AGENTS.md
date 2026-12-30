@@ -4,32 +4,21 @@ Harness contract for code changes, usable without skills.
 
 ## Entries
 
-`Direct` keeps all STOPs. Before edits, restate each new goal, observable success and likeliest misunderstanding once in plain language. Use the Brainstorm echo or Small-fix intent where applicable. After corrections restate the updated request. Wait if asked or unclear. For restatement alone, stop before tools. Skip Q&A and unchanged continuations.
+`Direct` keeps all STOPs. Before edits, restate once in plain language goal, observable success, and likeliest misunderstanding (Brainstorm echo/Small-fix intent counts); restate corrections; wait if asked or unclear; restatement-only stops before tools. Skip Q&A and unchanged continuations.
 
-`Dispatched` is a coordinator ticket (MOSS/Orca dispatcher) with binding scope, limits, acceptance and deliverables. No interactive stop or A/B/C. Sense -> Cut -> (Plan only if several steps) -> Build -> Prove -> Record, keeping tiers and Fast gates. An open decision, an ungranted protected surface, scope drift, `CUT_REDUCE`/`CUT_REUSE`/`CUT_BLOCKED`/`BUILD_BLOCKED`, or Proof FAIL/BLOCKED returns facts and options to the dispatcher, not to the owner. A read-only ticket authorizes no edits. Depth: `skills/devflow-core/references/dispatched-work.md`.
+`Dispatched` is a coordinator ticket (MOSS/Orca) with binding scope, limits, and acceptance: ticket is contract, no interactive stop/A/B/C; Sense -> Cut -> (Plan only if several steps) -> Build -> Prove -> Record, tiers/Fast gates unchanged. Open decision, ungranted protected surface, scope drift, `CUT_REDUCE`/`CUT_REUSE`/`CUT_BLOCKED`/`BUILD_BLOCKED`, or Proof FAIL/BLOCKED returns facts and options to the dispatcher, not to the owner. Read-only ticket: no edits. Details: `skills/devflow-core/references/dispatched-work.md`.
 
 ## Process
 
-Follow in order unless the entry or route says otherwise.
+Follow in order unless route/entry says otherwise. Pure Q&A, lookup, and read-only verification run Sense only and answer without stages 2–7 or lifecycle references.
 
-1. **Sense** — Read rules, source, tests, commands, `README.md`. Match `docs/features/INDEX.md` and `docs/plans/INDEX.md`; open only the matched row, or filter an index over 40 rows with `node scripts/devflow-plan.js --index --query <word>`. Read matched learning cards (global first), then `docs/INDEX.md` and `docs/project-knowledge/AI-START-HERE.md`. Search callers before diagnosing a bug. Missing sources are non-blocking. Exit: `Facts` and `Unknowns`.
+1. **Sense** — Read rules and relevant source, tests, commands; trace callers. Match `docs/features/INDEX.md` and `docs/plans/INDEX.md` (>40 rows: `node scripts/devflow-plan.js --index --query <word>`), reading matched rows only. Recall matched learning cards (grep index, `Scope: global` first, Read cards); check `docs/INDEX.md` if relevant. Exit: `Facts` and `Unknowns`.
 2. **Route** — Precedence: explicit independent review (`devflow-adversarial`, `devflow-find-fault`) -> investigation-only problem report or pure inquiry -> approved scope -> risk gate -> lifecycle owner. Signals only: clear low-risk existing behavior change, creative work with ambiguity, material risk, or explicit grill/stress-test request, `spec doc`, `plan`, `ready`, repeated same-target miss. An unapproved problem-directed change outside Small-fix is creative. Exit: one route.
-3. **Gate** — Brainstorm is required for material risk, ambiguity, cross-module impact, irreversible effects, security/data-loss/permission/contract risk, or a missing decision fact. Skip only when goal, local behavior, one path, local impact, reversibility, no protected risk, and quick proof hold. Fast Small-fix skips Brainstorm, Cut, Plan only with: explicit fix request; post-diagnosis declared budget; reversible; local; no protected surface (auth, permissions, payments, data, contract, security, irreversible); no new dependency, abstraction, config, directory, or framework layer; one command proves it. Any miss promotes to Design-lite or Build. Unapproved edits never use Fast except through the Small-fix gate. Narrow needs `devflow-smallfix.js` `NARROW_OK`; else `standard`. Skipping Brainstorm compresses analysis only; it never skips Cut or Prove. Exit: `Brainstorm required: yes/no` plus a depth hint; STOP for the Confirmed request and A/B/C.
-4. **Contract** — Two-line Small-fix intent (`cause / smallest change / verify command`) with the diff as approval boundary; Design-lite contract (goal, acceptance, exclusions, baseline); Confirmed request; or approved Spec/Plan. Exit: contract required.
-5. **Change** — Minimize diff. Prefer reuse and native tools. New dependencies, abstractions, config, directories, layers or engines need justification. Stop and promote Small-fix on excess or protected scope. For destructive or irreversible work, explain impact, alternatives, verification, rollback, then wait. Exit: diff plus a fresh check.
-6. **Prove** — Check claims against evidence. Keep a named automated test per bug, including past fixes in scope. Show failure on the symptom and a pass after repair, or block. Tiers: `narrow` Fast Small-fix, `standard` Design-lite/Build, `full` protected, cross-module, irreversible, or explicitly reviewed work. Narrow: named check, one regression, diff review, one-line strongest challenge, hotfix row for a defect. Standard adds Simplify Pass, Code Review Report, Learn review. Full adds Recall learning cards and `docs/hotfix-log.md` rows; a card that would have caught a defect here is FAIL. Exit: PASS with proof, FAIL or BLOCKED.
-7. **Record** — One `docs/requirements.md` row for a creative or problem-directed change outside Fast Small-fix. Append one `docs/hotfix-log.md` row per landed defect fix with `file#case` and rerun command. Always create a missing ledger from its header, never skip. Small-fix skips requirements. Two corrections to the same boundary, placement, workflow or wording require a card. Otherwise record only reusable evidence, rarely for Small-fix. Keep the knowledge pack current: create on first landing, refresh code-evidenced structure, gate semantics on confirmation. Review `docs/rule-health.md` quarterly; 90 days without interception downgrades or removes a rule. Document behavior or contract changes only. Exit: record or reason.
-
-## Routes
-
-| Route | Enter when | Owner and exit |
-|---|---|---|
-| Problem | Reported problem, no fix request. | Facts first; report, do not fix. |
-| Fast | Answer/lookup/verify; or a Small-fix passing stage 3. | Sense/Diagnose -> Fix -> Prove (`narrow`). |
-| Design-lite | Existing behavior, seven low-risk conditions. | `devflow-cut` Depth C -> Build -> Prove (`standard`). |
-| Design | New behavior, ambiguity, risk, or options. | `devflow-brainstorm` -> user-selected A/B/C. |
-| Build | Land an approved scope. | `devflow-cut` -> Plan if several steps -> Build -> Prove. |
-| Recovery | Same target still wrong, or a switch request. | `devflow-pua`. Single correction to Core. |
+3. **Gate** — Brainstorm for material risk, ambiguity, cross-module, irreversible, security/data-loss/permission/contract risk, or missing decision fact; skip only when all seven hold: clear goal, local existing behavior, one path, local impact, reversible, no protected risk, quick proof. Fast Small-fix skips Brainstorm/Cut/Plan only for explicit existing-behavior fixes with post-diagnosis budget (within it), reversible local diff, no protected surface or new structure/config/layer, one-command proof; any miss promotes to Design-lite/Build. Unapproved edits never use Fast except Small-fix. Narrow needs `devflow-smallfix.js` `NARROW_OK` (`--help` flags); `PROMOTE`/failed verify uses `standard`. Skipping Brainstorm compresses analysis only; it never skips Cut or Prove. Exit: `Brainstorm required: yes/no` + depth hint; STOP for Confirmed request and A/B/C.
+4. **Contract** — Small-fix two-line intent (`cause / smallest change / verify command` + budgets; diff is boundary), Design-lite contract (goal, acceptance, exclusions, baseline), Confirmed request, or approved Spec/Plan. Exit: contract.
+5. **Change** — Minimize diff; reuse native tools; new dependencies, abstractions, config, layers, or engines need justification. Promote Small-fix on excess/protected scope. Irreversible work: explain impact, alternatives, verification, rollback, then wait. Exit: diff and fresh check.
+6. **Prove** — Evidence matches claim; each defect keeps a named regression failing before and passing after fix (or block). `narrow` (`NARROW_OK`): check, regression, diff review, one-line challenge, hotfix row; `standard` adds Simplify Pass, Code Review Report, Learn review; `full` adds Recall learning cards and `docs/hotfix-log.md` rows. Exit: PASS/FAIL/BLOCKED with proof.
+7. **Record** — One `docs/requirements.md` row outside Fast Small-fix for creative/problem changes. Append one `docs/hotfix-log.md` row per landed defect fix with `file#case` and rerun command (`devflow-docs.js --hotfix`, else create a missing ledger from its header, never skip). Repeat correction: cite blocking check and rerun command, else update a card. Keep the knowledge pack current (create on landing, refresh code-evidenced structure, gate semantics on confirmation). Exit: record or reason.
 
 ## Flow and Returns
 
@@ -48,13 +37,14 @@ Owners return facts to Core. STOP only for Brainstorm/Spec/Plan approval and `CU
 
 ## Receipt
 
-Every task ends with one fenced receipt (执行回执): `▸ devflow · <node> · <state> · <evidence>`; states are `已加载 / 已执行 / 不适用 / 受阻 / 未执行`, and loading is 已加载, never 已执行. A node emits its own only on stop, failure, or route change; 不适用 names the absent condition. A status line that changes no action does not appear; when the user must decide, merge it: `▸ devflow · <node> → <next> · awaiting approval`.
+End every task with one fenced receipt (执行回执): `▸ devflow · <node> · <state> · <evidence>` (states `已加载 / 已执行 / 不适用 / 受阻 / 未执行`, loading is 已加载). Node receipt only on stop/failure/route change; 不适用 names absent condition. A status line that changes no action does not appear; when user decision is needed, merge: `▸ devflow · <node> → <next> · awaiting approval`.
 
 ## Skills and Fallback
 
-Load `.agents/skills/devflow-core/SKILL.md` first. Resolve `skills/...` under that root. Load only the selected DevFlow lifecycle reference. Load matching external skills via the host. Resolve skills/checkers project-first, then `~/.agents`, `~/.claude`, `~/.codex`, `~/.dsh`. When skills are unavailable, this file is the whole procedure.
+Load `.agents/skills/devflow-core/SKILL.md` (`skills/devflow-core/SKILL.md` here); resolve `skills/...` under that skill root. Load only the selected DevFlow lifecycle reference. Load matching external skills via the host. Skills/checkers resolve project-first, then `~/.agents`, `~/.claude`, `~/.codex`, `~/.dsh`. When skills are unavailable, this file is the whole procedure, keeping every approval, promotion, regression, and proof gate.
 
-Follow evidence past read estimates. Combine clear confirmations except for explicit grill.
+Follow evidence past read estimates.
+Combine clear confirmations except for explicit grill.
 
 ## Always-On Rules
 
