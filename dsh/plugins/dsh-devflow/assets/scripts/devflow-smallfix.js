@@ -320,7 +320,9 @@ function smallfixUsageRoundTrip(make, writeRepoFile) {
   const buildArgv = (values = {}) => {
     const declaredFiles = values.declaredFiles || "1";
     const declaredLines = values.declaredLines || "10";
-    const verify = values.verify || "node -e process.exit(0)";
+    // Cross-shell fixtures: cmd.exe and bash both reject/misparse unquoted () in node -e differently,
+    // so use commands with no shell metacharacters for pass, real node exit 1, and append-redirect mutation.
+    const verify = values.verify || "node -e 0";
     const argv = tokens.map((token, index) => {
       if (token !== "<n>") return token;
       return tokens[index - 1] === "--declared-files" ? declaredFiles : declaredLines;
@@ -371,12 +373,12 @@ function smallfixUsageRoundTrip(make, writeRepoFile) {
     throw new Error(`actual lines above declaration must PROMOTE: ${JSON.stringify(overResult)}`);
   }
 
-  const failedVerify = runCli(clean, buildArgv({ verify: "node -e process.exit(1)" }));
+  const failedVerify = runCli(clean, buildArgv({ verify: "node missing-smallfix-verify.js" }));
   if (failedVerify.status !== 1 || !failedVerify.reasons.some((r) => r.includes("verification-failed"))) {
     throw new Error(`failing verification must PROMOTE: ${JSON.stringify(failedVerify)}`);
   }
 
-  const mutateVerify = runCli(clean, buildArgv({ verify: "node -e fs.appendFileSync('src/app.js','//mutated')" }));
+  const mutateVerify = runCli(clean, buildArgv({ verify: "echo mutated>>src/app.js" }));
   if (mutateVerify.status !== 1 || !mutateVerify.reasons.some((r) => r.includes("verification-mutated-worktree"))) {
     throw new Error(`mutating verification must PROMOTE: ${JSON.stringify(mutateVerify)}`);
   }
