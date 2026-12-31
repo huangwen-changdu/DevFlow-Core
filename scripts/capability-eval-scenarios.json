@@ -32,6 +32,28 @@
     ]
   },
   {
+    "id": "purpose-and-decisions",
+    "scenario": "Scenario 1J: Purpose And Decision Boundaries",
+    "layers": ["Prompt Surface", "Context", "Eval/Verifier"],
+    "expectedRoute": "Design",
+    "command": "trigger:verify",
+    "fileChecks": [
+      {
+        "path": "skills/devflow-core/references/core-methods.md",
+        "includes": ["No extra approval", "Carry purpose in Goal", "Optional ideas neither grant scope nor pause work"]
+      },
+      {
+        "path": "skills/devflow-build/references/build-methods.md",
+        "includes": ["Decide and report", "Stop and escalate"]
+      },
+      {
+        "path": "skills/devflow-prove/references/proof-recovery-methods.md",
+        "includes": ["compare the same operation and workload before and after", "distinguish a written rule from observed agent behavior"]
+      }
+    ],
+    "commandEvidence": ["purpose and decision boundaries without an extra approval"]
+  },
+  {
     "id": "low-risk-direct-cut",
     "scenario": "Scenario 2: Small Clear Change",
     "layers": [

@@ -4,6 +4,8 @@ Owner: `devflow-core`; loaded only for the `Dispatched` entry — a work ticket 
 
 An accepted ticket *is* the contract. Do not reopen clarification, do not wait for an in-session A/B/C selection, and never ask the owner directly: the dispatcher relays.
 
+For delegated work, inherit the ticket's purpose, acceptance and decision limits. Use the stated outcome if no broader purpose was supplied. Return a gap only if it affects a decision. Report useful out-of-scope ideas to the dispatcher without acting on them or adding an owner confirmation.
+
 ## Ticket Fields
 
 Require these before building. A missing or ambiguous field is a return to the dispatcher, not an invitation to guess.
@@ -46,7 +48,7 @@ While waiting, finish what the ticket does determine and name exactly what is bl
 Dispatched: <ticket id or one-line title> · route <route> · proof tier <tier>
 Done: <granted scope delivered; commit SHA or artifact paths>
 Changed: <file list>
-Evidence: <commands and results, per-tier evidence>
+Evidence: <observed outcome against ticket acceptance, checks and unverified effects>
 Open / out of scope: <facts, impact, options, decision needed, owner of that decision>
 ```
 

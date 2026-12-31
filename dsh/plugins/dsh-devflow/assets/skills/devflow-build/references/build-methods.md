@@ -50,6 +50,16 @@ Decisions: none | <the choice two implementations both satisfy> — <why this on
 
 Before editing each task, check declared `External Skills` from the Plan or Cut and match available skills against the task's files, dependencies, and work. Do this for direct, resumed, and delegated execution, including older plans with no declarations. Apply Method 1 in `core-methods.md`: load applicable matches via the host or reuse them in the current context. Record why a declaration does not apply, any load failure, and the concrete result used. Send recommendations outside the approved scope to Core as scope-drift facts.
 
+### Decision boundaries
+
+Use the approved scope, exclusions, acceptance and proof standard. Reuse the opening agreement in the Build Contract and on resumed work. A Dispatched worker inherits the ticket and returns open decisions to the dispatcher.
+
+- **Decide** routine implementation details such as names, code organization and existing helper reuse within authorized files. No interruption.
+- **Decide and report** an evidence-backed equivalent adjustment inside scope, such as a moved private helper or an equivalent verification command with the same coverage. Record the change and reason in the next progress update or handoff.
+- **Stop and escalate** if the purpose, acceptance, business rule, public interface, dependency, access, data handling, touch set or risk would change beyond approval. Use the Stop Protocol. Explain what changed, why it matters and the smallest decision needed. Skip unrelated suggestions and continue independent authorized work where allowed.
+
+An optional improvement outside scope stays a suggestion. Do not hold approved work for it. If the agreed result cannot be achieved inside scope, escalate the conflict before changing direction.
+
 ### Local plan adjustments
 
 When an anchor moved, a local step is incomplete, or the first check fails, inspect the cause. Continue with a local plan adjustment if the evidence supports it and it fits the approved touch set, behavior, exclusions, interfaces, and proof standard. Examples include locating a renamed private helper in an approved file or correcting an in-scope implementation after a failing test. Do not edit outside a delegated task's assigned files or change an interface used by another task.

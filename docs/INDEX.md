@@ -38,6 +38,7 @@
 ## 根文档
 
 - `PRD.md` — 产品方向与边界
+- [五遍工作法：用户与 AI 如何对齐开发任务](five-pass-workflow.md) — 开工复述、决策权限与交付复查
 - `requirements.md` — 需求台账
 - `hotfix-log.md` — 缺陷修复改动点台账
 - `iteration-plan.md` — 阶段排期

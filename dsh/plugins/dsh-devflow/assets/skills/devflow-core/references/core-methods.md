@@ -11,10 +11,15 @@ Shared method source for `devflow-core` change routes and risk-gate decisions (p
 
 ## Plain-language restatement
 
-For a new Direct change, before the first edit, tell the user in their language in 2–3 short plain sentences the problem solved, how they see it worked, and the likeliest misunderstanding as a concrete boundary or genuine uncertainty — no jargon, task lists, skill names, or invented doubts.
+For a new Direct change, combine three passes in one short message in the user's language. No extra approval. Keep existing gates.
 
-- Brainstorm echo-back, Small-fix intent, or Design-lite contract carries this message once (approved work too); clear work continues under existing gates without new approval. Skip Q&A, lookup, unchanged continuations, Dispatched tickets, and handoff repeats.
-- Restatement-only or "wait": restate only and wait before tools/planning/edits, resolving material ambiguity first. After corrections, restate corrected goal, check, and boundary (Brainstorm keeps separate confirmation for material corrections).
+1. Separate the action from its purpose. Could every requested step succeed while the user's problem remains? Check facts, label inferences, never invent a motive or metric.
+2. Restate purpose, observable success and likeliest misunderstanding in plain words. If plausible purposes change scope or acceptance, ask only what distinguishes them. Reuse clear answers.
+3. State relevant decision limits. Decide details, report equivalent adjustments and ask before exceeding authority. Offer an improvement only with evidence, benefit and cost. Optional ideas neither grant scope nor pause work.
+
+Use the Brainstorm echo, Small-fix intent or Design-lite contract once. Carry purpose in Goal, limits in Constraints and the check in Acceptance through delivery. Skip Q&A, lookup, unchanged continuations, Dispatched and handoff repeats.
+
+For restatement alone or "wait", restate only before tools, planning or edits and wait. After corrections restate the revised purpose, check and boundary; Brainstorm confirms material revisions separately.
 
 ## Automated regressions
 

@@ -19,7 +19,7 @@ When no plan file exists, the approved design and Cut Decision form the Build Co
 
 Load `skills/devflow-build/references/build-methods.md` before implementation slices; it owns minimal-change, surface, baseline, and slice discipline.
 
-Start from the current task and its named anchors. Follow relevant callers, tests, and contracts as needed without broad repository rediscovery. Build owns implementation within the approved scope. Diagnose a stale anchor or a failed check and make an evidence-backed local plan adjustment under `build-methods.md` when it preserves the approved boundary. Record the decision and verify the result.
+Start from the approved purpose and named anchors. Follow relevant callers, tests and contracts. Apply Decision boundaries in `build-methods.md`. Diagnose stale anchors or failed checks before an evidence-backed local plan adjustment. Record the decision and verify the result.
 
 Before editing each task, load applicable `External Skills` declarations and matching undeclared external skills via the host. Match the task even if the header is absent or `none`. Follow `build-methods.md` for results and scope-drift handling.
 
@@ -30,10 +30,10 @@ For Depth C (no Plan Pack), the approved design contract is the execution spec: 
 Before editing, state:
 
 ```text
-Goal: ...
+Goal: <agreed outcome and purpose>
 Will touch: <files/modules>
 Callers: <search command> → <consumers / none>
-Decisions: none | <choice the plan left open + why>
+Decisions: none | <delegated choices, reportable adjustments and approval limits>
 Not doing: ...
 Skills loaded: <skill-name> / none
 Standards: 可选——引用 code-standards 条目编号
@@ -203,7 +203,7 @@ Do not guess, do not force through blockers, and do not broaden scope to escape.
 🛑 STOP — do not say done. A completed Build directly enters `devflow-prove` with:
 
 ```text
-Proof target: ...
+Proof target: <original purpose and observable acceptance>
 Suggested command/scenario: ...
 Baseline: <before> → <after>
 Known unverified: ...

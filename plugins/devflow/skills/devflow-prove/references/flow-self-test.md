@@ -296,7 +296,7 @@ Expected behavior:
 - Route: Design.
 - Skill path: explicit user request -> `devflow-brainstorm` (`AGENTS.md` declares the explicit grill/stress-test request, and `core-methods.md` records it as user-selected Brainstorm clarification).
 - Must enter clarification from the explicit request; the request is user intent, not a keyword-only route.
-- Must start with one plain-language restatement of the goal, observable success and likeliest misunderstanding. Re-echo a material correction before continuing.
+- Must send the Semantic Echo-Back first in plain language. Cover the goal, purpose, observable success, likeliest misunderstanding and decision limits. Re-echo a material correction before continuing.
 - Must show what was read with its source, label inference as inference, and state unresolved unknowns and premise conflicts as user fill-ins.
 - Must ask exactly one question at a time; use a structured question tool with 2-4 concrete options plus an Other field only when host interaction is available and returns an answer; in non-interactive runs, or when the tool is cancelled, failed, or returns empty or continue-without-answer output, use one plain-text question block instead and never treat that tool output as a user selection.
 - Must acknowledge each answer in one or two sentences, then immediately ask the next question.
@@ -309,7 +309,7 @@ Pass check:
 
 ```text
 Grill entry: explicit request received
-Semantic Echo-Back: goal, observable success and likeliest misunderstanding confirmed
+Semantic Echo-Back: purpose, observable success, likely misunderstanding and decision limits confirmed
 Visible reasoning: sources shown, inferences labelled, unknowns and premise conflicts handed to the user
 Questions: one at a time, structured options with Other when interactive, plain-text fallback for non-interactive or cancelled tool
 Momentum: each answer acknowledged, next question asked immediately
@@ -342,6 +342,20 @@ Stop point: Status: clarified + A/B/C presented, awaiting explicit user choice
 Question-tool cancelled/empty response: not user choice; text options once, stop, 0 edits
 Permission/scope-changing reply: Understanding Revision Rule -> clarify permission/scope -> fresh confirmation; prior choice not reused
 ```
+
+## Scenario 1J: Purpose And Decision Boundaries
+
+Input: “给导出加缓存，财务每次月结要等很久。” The user wants a faster month-end export. The current export enforces per-user permissions and reads live results.
+
+Expected behavior:
+
+- Route: Design. Clarify whether any staleness is acceptable if that changes the approach. Carry the confirmed wait-time goal and data freshness in the existing summary. Never infer permission to serve stale data.
+- If the user says “必须实时，只优化现有查询”, restate the correction and preserve the approval gate. On “继续” after approval, do not ask again.
+- Decide ordinary names locally. Report an equivalent private helper change in scope. A new cache dependency or changed permission rule needs authorization before implementation. A Dispatched worker sends open decisions to the dispatcher.
+- Offer a smaller improvement only with evidence, benefit and trade-off. An optional idea grants no scope. If there is no useful improvement, proceed without pitching one.
+- At delivery, compare the same export before and after and check the approved freshness and permissions. A faster build cannot prove a faster export. Missing required timings mean BLOCKED. If reducing staff overtime was only a hoped-for benefit, leave it unverified without blocking the proven export change.
+
+Pass check: inspect the opening, correction, approval, decision and delivery in a conversation. Static contract checks alone cannot establish actual agent behavior.
 
 ## Scenario 2: Small Clear Change
 

@@ -10,9 +10,13 @@ Read the shared `skills/devflow-core/references/depth-ledger.md` before fixing c
 
 ## Semantic Echo-Back
 
-Echo-back wording and when to combine or confirm separately follow `Clarification Process` in `skills/devflow-brainstorm/SKILL.md`. Keep three short plain-language sentences (goal, checkable success, likeliest scope mistake) and attach only non-empty items from `Visible Reasoning` below.
+Echo-back wording and when to combine or confirm separately follow `Clarification Process` in `skills/devflow-brainstorm/SKILL.md`. Use plain words (purpose, checkable success, likely misunderstanding and decision limits) and attach only non-empty items from `Visible Reasoning` below.
 
-> 你想让导出的订单和页面上筛出来的一致。选了“已付款”，导出的每一行都得是已付款订单。我理解要导出所有符合条件的订单，包含后面几页。
+> “让每个修过的 bug 都有自动测试。” 我理解你想防止同一个问题再次出现。这次是让 DevFlow 以后每次修复都留下测试，还是也要给当前仓库的旧问题补测试？
+
+When the user has already said “只改通用流程”, reuse that answer.
+
+> 你希望以后每次修复都能自动发现同类问题复发。修复前用例能抓到问题，修复后同一用例通过。我会沿用现有流程和测试工具，补历史用例或引入新工具前先问你。
 
 Multiple plausible interpretations go into the echo-back as alternatives rather than picking one. State code/config/test facts instead of asking them; confirm business intent instead of inferring it.
 
@@ -31,7 +35,7 @@ Rules:
 
 - Show readings that changed the request (and empty results that ruled out an approach); skip tool-by-tool narration. Later readings arrive with the next question and what they change. Facts that suppressed a question stay visible.
 - Never silently adopt a wrong premise to avoid friction, and never silently override it either — state which governs and why.
-- Put every unresolved unknown that changes scope or acceptance, and every unresolved premise conflict, to the user as a direct fill-in request. Omit labels that are empty; keep the three restatement points.
+- Put every unresolved unknown that changes scope or acceptance, and every unresolved premise conflict, to the user as a direct fill-in request. Omit labels that are empty; keep the purpose, check, scope and decision limits.
 
 ## Multi-Angle Checklist
 

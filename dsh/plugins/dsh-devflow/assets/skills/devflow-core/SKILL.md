@@ -5,7 +5,7 @@ description: "Use when starting development work, routing Problem, Fast, Design-
 
 # DevFlow Core
 
-Core routes non-unique returns. Skills follow the A/B/C success edges directly. Before a new Direct change use the plain-language restatement in `core-methods.md` once; for bugs apply its automated regressions rule.
+Core routes non-unique returns. Skills follow the A/B/C success edges directly. Before Direct edits align purpose and decision boundaries once per `core-methods.md`; for bugs apply its automated regressions rule.
 
 ## Activation Evidence
 

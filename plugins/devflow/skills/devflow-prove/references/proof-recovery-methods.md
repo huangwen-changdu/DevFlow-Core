@@ -8,11 +8,15 @@ Keep proof context proportional to the change. Always load this reference. For D
 
 ## Method 13: Proof Before Done
 
+At every tier follow the agreed purpose through to the original user scenario. Compare the expected change with an observation that directly supports it. Use the existing Result line to distinguish the delivered change, the demonstrated effect and any remaining uncertainty. For a performance claim compare the same operation and workload before and after. For workflow changes distinguish a written rule from observed agent behavior.
+
+If a required outcome fails, report FAIL. If it cannot be checked, report BLOCKED and name the missing evidence. An unmeasured wider benefit outside acceptance stays unverified. Do not silently add it to scope or claim it was achieved. For a ticket, use the granted acceptance and return gaps to the dispatcher.
+
 Run fresh, narrow evidence before a completion claim. Rules and skills need file, trigger, load, and downstream evidence. Code needs a focused test, build, lint, typecheck, or reproducible scenario. Each bug fix needs a named automated regression in the normal suite, including Fast Small-fix. Report `file#case`, command, failure on the original symptom and success on the fix. Where history is unavailable, use an isolated failing fixture. If an actual result is missing, withhold PASS.
 
 ```text
 Command: <actual command>
-Result: <key output>
+Result: <observed outcome against purpose, evidence and limits>
 Adversarial review: <acceptance, regressions, activation, proof coverage>
 Judgment: PASS / FAIL / BLOCKED
 ```

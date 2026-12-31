@@ -47,7 +47,7 @@ If no decision-impact gap remains, ask no clarification question. For an ordinar
 ## Clarification Process
 
 1. **Read facts first.** For a restatement-only request, reply with the restatement and wait before tools. Otherwise read relevant facts; before evaluating technical constraints or options, load matching external skills via the host under Method 1 in `core-methods.md`. Reuse answers already given in this conversation.
-2. **Plain-language echo-back.** Use Core's plain-language restatement once in the user's language (goal, observable success, likeliest misunderstanding). Attach relevant items from `Visible Reasoning` in `interview-discipline.md` (sources, premise conflicts, labelled inferences, user fill-ins), omitting empty labels; never print a second evidence template or tool-call narration.
+2. **Plain-language echo-back.** Use Core's plain-language restatement once in the user's language (what the user wants to achieve and why, observable success, likeliest misunderstanding and decision limits). Attach relevant items from `Visible Reasoning` in `interview-discipline.md` (sources, premise conflicts, labelled inferences, user fill-ins), omitting empty labels; never print a second evidence template or tool-call narration.
 3. **Confirm once, at one gate.**
    - Clear ordinary request (no unresolved material uncertainty or premise conflict): skip a separate "Is this right?" step. Present echo-back, exploration findings, the Fixed Output Contract summary, and the A/B/C choice in ONE message; that A/B/C choice is the single confirmation request, and choosing A/B/C confirms the displayed summary.
    - Separate confirmation is kept ONLY for: an explicit grill/stress-test request, an unresolved material uncertainty or premise conflict, or after a material correction under the Understanding Revision Rule. Ask via the structured question tool when available ("Is this right?" with confirm/correct options); per One-Question Discipline, a cancelled, empty, or failed tool result is not an answer — ask once as text and stop. Do not show A/B/C before it resolves.
@@ -57,16 +57,16 @@ If no decision-impact gap remains, ask no clarification question. For an ordinar
 
 ## Problem-Space Recommendation
 
-Brainstorming is active, not passive recording. Inside the problem space it must:
+On every request:
 
-- point out gaps, contradictions, risks, and missing stakeholders in the request;
-- lay out directions the user has not considered, with trade-offs;
-- recommend a direction and explain why;
-- record considered-and-rejected directions with their reasons.
+- Identify gaps, contradictions, risks and missing stakeholders.
+- Look for simpler options, missed risks and avoidable repeat work. Offer an improvement only when the benefit justifies its cost.
+- Recommend a direction and explain why. Keep the requested path when it fits. Never invent alternatives to fill the summary.
+- Record real rejected directions with reasons.
 
 Offer a tentative technical direction when evidence about feasibility, reuse, cost, or risk changes the decision. Say what supports it and which trade-off matters. Carry material constraints and the recommendation forward. Leave design commitments, contracts, and implementation steps to the selected branch.
 
-Suggestions are disposable material that helps the user decide what they want; a spec design contract commits to how it is built.
+A suggestion never expands the approved scope.
 
 ## Understanding Revision Rule
 
@@ -90,10 +90,10 @@ A correction changing none of those gets a one-line acknowledgement, never a sil
 
 ```text
 Confirmed request:
-- Goal: <user outcome>
+- Goal: <user outcome and purpose>
 - Scope: <included behavior and surfaces>
 - Out of scope: <explicit exclusions>
-- Constraints: <must-not-change conditions, or none>
+- Constraints: <fixed boundaries, delegated choices and decisions reserved for the user, or none>
 - Acceptance: <observable proof of success>
 - Required behaviors: <B1..Bn observable outcomes, or none — reason>
 - Invariants: <conditions that must always hold, or none>
@@ -130,7 +130,7 @@ Record `Depth: A`, `Depth: B`, or `Depth: C` with the selected branch input. Do 
 
 Before leaving this skill, confirm:
 
-- [ ] Echo covered goal, observable success, and likeliest misunderstanding with sourced facts; one-question-at-a-time clarification resolved real `decision-impact gap` items without repeating known answers.
+- [ ] Echo covered purpose, observable success, likeliest misunderstanding and decision limits with sourced facts; one-question-at-a-time clarification resolved real `decision-impact gap` items without repeating known answers.
 - [ ] Confirmation count matches rule (one combined prompt for clear ordinary requests; separate confirmation only for grill, material uncertainty, or material revision) and exploration matched the depth hint.
 - [ ] Fixed `Confirmed request` carries all required fields (`Required behaviors`, `Invariants`, `Edge/failure cases`, gaps/risks, directions, recommendation), `Status: clarified`, and no implementation design or user-unselected branch.
 - [ ] `devflow-receipt.js --mode confirmation` (or no-script self-check) passed on summary plus A/B/C, and only the user-selected branch started.
